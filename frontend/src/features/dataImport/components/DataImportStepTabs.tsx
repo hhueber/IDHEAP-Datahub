@@ -4,6 +4,7 @@ import type { DataImportWorkflowStep } from "@/features/dataImport/dataImportWor
 
 type DataImportStepTabsProps = {
     activeStep: DataImportWorkflowStep;
+    validatedSteps: DataImportWorkflowStep[];
     disabled?: boolean;
     onChange: (step: DataImportWorkflowStep) => void;
 };
@@ -19,24 +20,25 @@ const STEPS: {
         descriptionKey: "dataImport.workflow.metadata.description",
     },
     {
-        key: "explore",
-        labelKey: "dataImport.workflow.explore.title",
-        descriptionKey: "dataImport.workflow.explore.description",
+        key: "municipalities",
+        labelKey: "dataImport.workflow.municipalities.title",
+        descriptionKey: "dataImport.workflow.municipalities.description",
     },
     {
-        key: "improve",
-        labelKey: "dataImport.workflow.improve.title",
-        descriptionKey: "dataImport.workflow.improve.description",
+        key: "questions",
+        labelKey: "dataImport.workflow.questions.title",
+        descriptionKey: "dataImport.workflow.questions.description",
     },
     {
-        key: "validate",
-        labelKey: "dataImport.workflow.validate.title",
-        descriptionKey: "dataImport.workflow.validate.description",
+        key: "responses",
+        labelKey: "dataImport.workflow.responses.title",
+        descriptionKey: "dataImport.workflow.responses.description",
     },
 ];
 
 export function DataImportStepTabs({
     activeStep,
+    validatedSteps,
     disabled = false,
     onChange,
 }: DataImportStepTabsProps) {
@@ -53,17 +55,26 @@ export function DataImportStepTabs({
                 color: textColor,
             }}
         >
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {STEPS.map((step, index) => {
                     const active = activeStep === step.key;
+                    const validated = validatedSteps.includes(step.key);
+                    const locked =
+                        index > 0 &&
+                        !validatedSteps.includes(STEPS[index - 1].key);
 
                     return (
                         <button
                             key={step.key}
                             type="button"
-                            disabled={disabled}
+                            disabled={disabled || locked}
                             onClick={() => onChange(step.key)}
-                            className="rounded-2xl border p-4 text-left transition hover:-translate-y-[1px] hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                            title={
+                                locked
+                                    ? t("dataImport.workflow.locked")
+                                    : undefined
+                            }
+                            className="rounded-2xl border p-4 text-left transition hover:-translate-y-[1px] hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none"
                             style={{
                                 borderColor: active ? primary : borderColor,
                                 backgroundColor: active
@@ -74,17 +85,26 @@ export function DataImportStepTabs({
                         >
                             <div className="flex items-start gap-3">
                                 <span
-                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold"
-                                    style={{
-                                        borderColor: active
-                                            ? primary
-                                            : borderColor,
-                                        backgroundColor: active
-                                            ? background
-                                            : hoverPrimary04,
-                                    }}
+                                    className={[
+                                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold",
+                                        validated
+                                            ? "border-green-500 bg-green-100 text-green-700"
+                                            : "",
+                                    ].join(" ")}
+                                    style={
+                                        validated
+                                            ? undefined
+                                            : {
+                                                  borderColor: active
+                                                      ? primary
+                                                      : borderColor,
+                                                  backgroundColor: active
+                                                      ? background
+                                                      : hoverPrimary04,
+                                              }
+                                    }
                                 >
-                                    {index + 1}
+                                    {validated ? "✓" : index + 1}
                                 </span>
 
                                 <div>
@@ -93,7 +113,9 @@ export function DataImportStepTabs({
                                     </div>
 
                                     <p className="mt-1 text-xs leading-5 opacity-70">
-                                        {t(step.descriptionKey)}
+                                        {locked
+                                            ? t("dataImport.workflow.locked")
+                                            : t(step.descriptionKey)}
                                     </p>
                                 </div>
                             </div>

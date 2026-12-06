@@ -923,7 +923,105 @@
             "description": "Vérifier le schema final, le score de qualité et décider quand le dataset est prêt à être importé.",
             "placeholderTitle": "La validation du dataset sera ajoutée ensuite",
             "placeholderDescription": "Cette étape contiendra le schema final, la checklist de validation, le score de qualité et l’action d’import définitif. Pour l’instant, cette PR prépare uniquement la structure du workflow."
+         },
+         "municipalities": {
+            "title": "Communes",
+            "description": "Choisir les colonnes qui identifient les communes."
+         },
+         "questions": {
+            "title": "Questions",
+            "description": "Choisir les colonnes des questions et leur rôle."
+         },
+         "responses": {
+            "title": "Réponses",
+            "description": "Lier les colonnes aux questions et associer les codes à des libellés."
+         },
+         "locked": "Validez l’étape précédente pour débloquer celle-ci.",
+         "done": {
+            "title": "Toutes les étapes sont validées",
+            "description": "{{municipalities}} colonne(s) communes, {{questions}} colonne(s) questions et {{responses}} colonne(s) réponses sont prêtes à être importées. {{ignored}} colonne(s) ignorée(s)."
          }
+      },
+      "stepFooter": {
+         "validate": "Valider et continuer",
+         "continue": "Continuer",
+         "validated": "Étape validée"
+      },
+      "municipalities": {
+         "badge": "Étape 2",
+         "title": "Colonnes des communes",
+         "description": "Sélectionnez la ou les colonnes qui permettent de reconnaître les communes (numéro OFS ou nom). Les colonnes détectées automatiquement sont proposées en premier.",
+         "searchPlaceholder": "Rechercher une colonne...",
+         "keyTypes": {
+            "ofs": "Identifiant : numéro OFS",
+            "name": "Identifiant : nom de commune"
+         },
+         "suggested": "Suggérée",
+         "noColumns": "Aucune colonne ne correspond à la recherche.",
+         "selected_one": "{{count}} colonne sélectionnée",
+         "selected_other": "{{count}} colonnes sélectionnées",
+         "noneSelected": "Sélectionnez au moins une colonne pour continuer."
+      },
+      "questions": {
+         "badge": "Étape 3",
+         "title": "Colonnes des questions",
+         "description": "Sélectionnez les colonnes qui décrivent les questions de l’étude et indiquez le rôle de chacune (code, libellé, texte par langue, année).",
+         "searchPlaceholder": "Rechercher une colonne...",
+         "selectedOnly": "Uniquement les colonnes sélectionnées",
+         "role": "Rôle",
+         "noColumns": "Aucune colonne ne correspond aux filtres actuels.",
+         "selected_one": "{{count}} colonne question sélectionnée",
+         "selected_other": "{{count}} colonnes questions sélectionnées",
+         "noneSelected": "Sélectionnez au moins une colonne pour continuer.",
+         "missingRoles_one": "{{count}} colonne n’a pas encore de rôle.",
+         "missingRoles_other": "{{count}} colonnes n’ont pas encore de rôle.",
+         "missingCode": "Choisissez au moins une colonne avec le rôle « code » : c’est elle qui permet de lier les colonnes de réponses aux questions."
+      },
+      "responses": {
+         "badge": "Étape 4",
+         "title": "Réponses",
+         "description": "Une colonne de réponses est liée à une question lorsque son nom est identique au code de la question. Associez ensuite chaque code de réponse à un libellé, ou ignorez les colonnes qui ne doivent pas être importées.",
+         "searchPlaceholder": "Rechercher une colonne...",
+         "loadingCodes": "Chargement des codes de questions...",
+         "fillAll": "Reprendre les valeurs comme libellés partout",
+         "fillColumn": "Reprendre les valeurs comme libellés",
+         "ignoreUnlinked": "Ignorer les colonnes sans question",
+         "ignoreColumn": "Ignorer la colonne",
+         "restoreColumn": "Ne plus ignorer",
+         "linkedTo": "Question {{code}}",
+         "unlinkedHelp": "Aucune question n’a le code « {{name}} ». Le nom de la colonne doit être identique au code d’une question pour être importé : ignorez la colonne ou corrigez le code de la question.",
+         "ignoredHelp": "Cette colonne est ignorée et ne sera pas importée.",
+         "noColumns": "Aucune colonne restante : toutes les colonnes sont utilisées comme communes ou questions.",
+         "noCodes": "Aucune valeur trouvée dans cette colonne.",
+         "chooseColumn": "Choisissez une colonne dans la liste.",
+         "noCodeColumn": "Aucune colonne n’a le rôle « code » à l’étape Questions.",
+         "noLinkedColumns": "Aucune colonne n’est liée à une question.",
+         "unlinkedColumns_one": "{{count}} colonne n’est liée à aucune question : ignorez-la pour continuer.",
+         "unlinkedColumns_other": "{{count}} colonnes ne sont liées à aucune question : ignorez-les pour continuer.",
+         "questionsWithoutResponses_one": "{{count}} question n’a pas de colonne de réponses.",
+         "questionsWithoutResponses_other": "{{count}} questions n’ont pas de colonne de réponses.",
+         "groups": {
+            "linked": "Liées à une question",
+            "unlinked": "Sans question",
+            "ignored": "Ignorées"
+         },
+         "metrics": {
+            "questions": "Codes de questions",
+            "linked": "Colonnes liées",
+            "unlinked": "Sans question",
+            "ignored": "Ignorées"
+         },
+         "codes_one": "{{count}} code",
+         "codes_other": "{{count}} codes",
+         "code": "Code",
+         "count": "Occurrences",
+         "label": "Libellé",
+         "labelPlaceholder": "Libellé de la réponse",
+         "ignore": "Ignorer",
+         "summary_one": "{{count}} colonne de réponses liée",
+         "summary_other": "{{count}} colonnes de réponses liées",
+         "missingLabels_one": "{{count}} code n’a pas encore de libellé.",
+         "missingLabels_other": "{{count}} codes n’ont pas encore de libellé."
       },
       "metadata": {
          "title": "Métadonnées du jeu de donnée",
@@ -932,7 +1030,7 @@
          "descriptionLabel": "Description du jeu de donnée",
          "licenceLabel": "Licence du jeu de donnée",
          "resetAll": "Réinitialiser tous les champs",
-         "submitButton": "Mettre à jour les métadonnées",
+         "submitButton": "Valider les métadonnées",
          "saveSuccess": "Métadonnées mises à jour avec succès"
       },
       "displayName": {

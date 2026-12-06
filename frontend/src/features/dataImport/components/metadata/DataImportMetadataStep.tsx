@@ -15,12 +15,14 @@ import {
 
 type DataImportMetadataStepProps = {
     importId: string;
+    onValidated: () => void;
 };
 
 type SaveStatus = "idle" | "success" | "error";
 
 export function DataImportMetadataStep({
     importId,
+    onValidated,
 }: DataImportMetadataStepProps) {
     const { t } = useTranslation();
     const { textColor, background, borderColor, hoverPrimary04, primary } =
@@ -102,6 +104,7 @@ export function DataImportMetadataStep({
                 throw new Error(json.detail);
             }
             setSaveStatus("success");
+            onValidated();
         } catch (err: any) {
             setSaveStatus("error");
             setErrorStatus(err?.message);

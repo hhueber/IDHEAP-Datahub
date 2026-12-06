@@ -21,18 +21,22 @@ import type {
     DataImportPreviewResponse,
     ImportIssueGroup,
     ImportSection,
+    RoleType,
 } from "@/features/dataImport/dataImportTypes";
-import type { DataImportWorkflowStep } from "@/features/dataImport/dataImportWorkflowTypes";
+import {
+    DATA_IMPORT_WORKFLOW_STEPS,
+    type DataImportResponseLabels,
+    type DataImportWorkflowStep,
+} from "@/features/dataImport/dataImportWorkflowTypes";
 import { DataImportJobsPanel } from "@/features/dataImport/components/DataImportJobsPanel";
 import { DataImportWorkflowHeader } from "@/features/dataImport/components/DataImportWorkflowHeader";
 import { DataImportStepTabs } from "@/features/dataImport/components/DataImportStepTabs";
-import { DataImportValidateStep } from "@/features/dataImport/components/validate/DataImportValidateStep";
-import { DataImportExploreStep } from "@/features/dataImport/components/explore/DataImportExploreStep";
 import { ConfirmModal } from "@/utils/ConfirmModal";
-import { DataImportImproveStep } from "@/features/dataImport/components/improve/DataImportImproveStep";
 import { DataImportUploadPanel } from "@/features/dataImport/components/upload/DataImportUploadPanel";
 import { DataImportMetadataStep } from "@/features/dataImport/components/metadata/DataImportMetadataStep";
-import { SearchBar } from "@/utils/SearchBar";
+import { DataImportMunicipalitiesStep } from "@/features/dataImport/components/municipalities/DataImportMunicipalitiesStep";
+import { DataImportQuestionsStep } from "@/features/dataImport/components/questions/DataImportQuestionsStep";
+import { DataImportResponsesStep } from "@/features/dataImport/components/responses/DataImportResponsesStep";
 
 type LoadingStep = "idle" | "upload" | "analyze" | "preview" | "validate";
 
@@ -65,6 +69,18 @@ export default function DataImportPage() {
 
     const [activeStep, setActiveStep] =
         React.useState<DataImportWorkflowStep>("metadata");
+    const [validatedSteps, setValidatedSteps] = React.useState<
+        DataImportWorkflowStep[]
+    >([]);
+    const [municipalityColumns, setMunicipalityColumns] = React.useState<
+        number[]
+    >([]);
+    const [questionRoles, setQuestionRoles] = React.useState<
+        Record<number, RoleType>
+    >({});
+    const [responseLabels, setResponseLabels] =
+        React.useState<DataImportResponseLabels>({});
+    const [ignoredColumns, setIgnoredColumns] = React.useState<number[]>([]);
 
     const [selectedSection, setSelectedSection] =
         React.useState<ImportSection>("responses");
@@ -83,6 +99,34 @@ export default function DataImportPage() {
 
     const perPage = 50;
     const loading = loadingStep !== "idle";
+
+    const questionColumns = React.useMemo(() => {
+        if (!analysis) return [];
+
+        return analysis.columns_summary.filter(
+            (column) =>
+                !ignoredColumns.includes(column.index) &&
+                !municipalityColumns.includes(column.index),
+        );
+    }, [analysis, municipalityColumns, ignoredColumns]);
+
+    const responseColumns = React.useMemo(() => {
+        if (!analysis) return [];
+
+        return analysis.columns_summary.filter(
+            (column) =>
+                !municipalityColumns.includes(column.index) &&
+                !(column.index in questionRoles),
+        );
+    }, [analysis, municipalityColumns, questionRoles]);
+
+    const codeColumns = React.useMemo(() => {
+        if (!analysis) return [];
+
+        return analysis.columns_summary.filter(
+            (column) => questionRoles[column.index] === "code",
+        );
+    }, [analysis, questionRoles]);
 
     const currentJob = React.useMemo(() => {
         if (!importId) return null;
@@ -157,6 +201,97 @@ export default function DataImportPage() {
         );
     };
 
+    const resetPipeline = (
+        nextAnalysis: DataImportAnalyzeResponse["data"] | null,
+    ) => {
+        setValidatedSteps([]);
+        setResponseLabels({});
+
+        if (!nextAnalysis) {
+            setMunicipalityColumns([]);
+            setQuestionRoles({});
+            setIgnoredColumns([]);
+            return;
+        }
+
+        setIgnoredColumns(
+            nextAnalysis.columns_summary
+                .filter(
+                    (column) =>
+                        column.section === "ignored" ||
+                        column.section === "metadata",
+                )
+                .map((column) => column.index),
+        );
+
+        setMunicipalityColumns(
+            nextAnalysis.columns_summary
+                .filter((column) => column.section === "municipalities")
+                .map((column) => column.index),
+        );
+        setQuestionRoles(
+            Object.fromEntries(
+                nextAnalysis.columns_summary
+                    .filter((column) => column.section === "questions")
+                    .map((column) => [column.index, "unchosed" as RoleType]),
+            ),
+        );
+    };
+
+    const invalidateFrom = (step: DataImportWorkflowStep) => {
+        const stepIndex = DATA_IMPORT_WORKFLOW_STEPS.indexOf(step);
+
+        setValidatedSteps((steps) =>
+            steps.filter(
+                (validatedStep) =>
+                    DATA_IMPORT_WORKFLOW_STEPS.indexOf(validatedStep) <
+                    stepIndex,
+            ),
+        );
+    };
+
+    const handleStepValidated = (step: DataImportWorkflowStep) => {
+        setValidatedSteps((steps) =>
+            steps.includes(step) ? steps : [...steps, step],
+        );
+
+        const nextStep =
+            DATA_IMPORT_WORKFLOW_STEPS[
+                DATA_IMPORT_WORKFLOW_STEPS.indexOf(step) + 1
+            ];
+
+        if (nextStep) {
+            setActiveStep(nextStep);
+        }
+    };
+
+    const handleMunicipalityColumnsChange = (columns: number[]) => {
+        setMunicipalityColumns(columns);
+        setQuestionRoles((roles) =>
+            Object.fromEntries(
+                Object.entries(roles).filter(
+                    ([columnIndex]) => !columns.includes(Number(columnIndex)),
+                ),
+            ),
+        );
+        invalidateFrom("municipalities");
+    };
+
+    const handleQuestionRolesChange = (roles: Record<number, RoleType>) => {
+        setQuestionRoles(roles);
+        invalidateFrom("questions");
+    };
+
+    const handleResponseLabelsChange = (labels: DataImportResponseLabels) => {
+        setResponseLabels(labels);
+        invalidateFrom("responses");
+    };
+
+    const handleIgnoredColumnsChange = (columns: number[]) => {
+        setIgnoredColumns(columns);
+        invalidateFrom("responses");
+    };
+
     const openImport = async (
         nextImportId: string,
         alreadyAnalyzed: boolean,
@@ -189,6 +324,7 @@ export default function DataImportPage() {
             const firstSection = getDefaultSection(nextAnalysis);
 
             setAnalysis(nextAnalysis);
+            resetPipeline(nextAnalysis);
             setSelectedSection(firstSection);
             setPage(1);
             setIssuesOnly(false);
@@ -220,26 +356,6 @@ export default function DataImportPage() {
 
     const handleDeleteJob = async (job: DataImportJobSummary) => {
         setJobToDelete(job);
-    };
-
-    const handleOpenIssueGroup = async (group: ImportIssueGroup) => {
-        if (!importId || loading) return;
-
-        const nextFilters: DataImportPreviewFilters = {
-            search: "",
-            detectedType: "all",
-            columnIndex: group.column_index,
-            sortColumnIndex: null,
-            sortDirection: "asc",
-        };
-
-        setSelectedSection(group.section);
-        setIssuesOnly(true);
-        setPreviewFilters(nextFilters);
-        setPage(1);
-        setActiveStep("explore");
-
-        await loadPreview(importId, group.section, 1, true, nextFilters);
     };
 
     const handleConfirmColumnIssue = async (group: ImportIssueGroup) => {
@@ -376,6 +492,7 @@ export default function DataImportPage() {
             const firstSection = getDefaultSection(nextAnalysis);
 
             setAnalysis(nextAnalysis);
+            resetPipeline(nextAnalysis);
             setSelectedSection(firstSection);
             setPage(1);
             setIssuesOnly(false);
@@ -426,6 +543,7 @@ export default function DataImportPage() {
             const firstSection = getDefaultSection(nextAnalysis);
 
             setAnalysis(nextAnalysis);
+            resetPipeline(nextAnalysis);
             setSelectedSection(firstSection);
             setPage(1);
             setIssuesOnly(false);
@@ -590,7 +708,8 @@ export default function DataImportPage() {
         setImportId(null);
         setAnalysis(null);
         setPreview(null);
-        setActiveStep("explore");
+        resetPipeline(null);
+        setActiveStep("metadata");
         setSelectedSection("responses");
         setPage(1);
         setIssuesOnly(false);
@@ -697,51 +816,78 @@ export default function DataImportPage() {
                 <>
                     <DataImportStepTabs
                         activeStep={activeStep}
+                        validatedSteps={validatedSteps}
                         disabled={loading}
                         onChange={setActiveStep}
                     />
+
+                    {validatedSteps.length ===
+                        DATA_IMPORT_WORKFLOW_STEPS.length && (
+                        <div className="rounded-2xl border border-green-500 bg-green-50 p-4 text-sm text-green-700">
+                            <div className="font-semibold">
+                                {t("dataImport.workflow.done.title")}
+                            </div>
+                            <p className="mt-1 text-xs">
+                                {t("dataImport.workflow.done.description", {
+                                    municipalities: municipalityColumns.length,
+                                    questions:
+                                        Object.keys(questionRoles).length,
+                                    responses: responseColumns.filter(
+                                        (column) =>
+                                            !ignoredColumns.includes(
+                                                column.index,
+                                            ),
+                                    ).length,
+                                    ignored: ignoredColumns.length,
+                                })}
+                            </p>
+                        </div>
+                    )}
+
                     {activeStep === "metadata" && (
-                        <DataImportMetadataStep importId={importId} />
-                    )}
-                    {activeStep === "explore" && (
-                        <DataImportExploreStep
+                        <DataImportMetadataStep
                             importId={importId}
-                            analysis={analysis}
-                            preview={preview}
-                            selectedSection={selectedSection}
-                            page={page}
-                            perPage={perPage}
-                            issuesOnly={issuesOnly}
-                            filters={previewFilters}
-                            loading={loading}
-                            onSectionChange={handleSectionChange}
-                            onToggleIssuesOnly={handleIssuesOnlyChange}
-                            onFiltersChange={handlePreviewFiltersChange}
-                            onResetFilters={handlePreviewFiltersReset}
-                            onPageChange={handlePageChange}
-                            onReloadPreview={reloadCurrentPreview}
-                            onAnalysisUpdated={setAnalysis}
-                            onColumnRemoveSection={handleColumnRemoveSection}
+                            onValidated={() => handleStepValidated("metadata")}
                         />
                     )}
 
-                    {activeStep === "improve" && (
-                        <DataImportImproveStep
-                            importId={importId}
-                            loading={loading}
-                            onOpenIssueGroup={handleOpenIssueGroup}
-                            onConfirmColumnIssue={handleConfirmColumnIssue}
-                            onConfirmColumnIssues={handleConfirmColumnIssues}
+                    {activeStep === "municipalities" && (
+                        <DataImportMunicipalitiesStep
+                            columns={analysis.columns_summary}
+                            selectedColumns={municipalityColumns}
+                            validated={validatedSteps.includes(
+                                "municipalities",
+                            )}
+                            onSelectedColumnsChange={
+                                handleMunicipalityColumnsChange
+                            }
+                            onValidate={() =>
+                                handleStepValidated("municipalities")
+                            }
                         />
                     )}
 
-                    {activeStep === "validate" && (
-                        <DataImportValidateStep
-                            analysis={analysis}
-                            currentJob={currentJob}
-                            loading={loading}
-                            submitted={validationSubmitted}
-                            onSubmit={handleValidateImport}
+                    {activeStep === "questions" && (
+                        <DataImportQuestionsStep
+                            columns={questionColumns}
+                            questionRoles={questionRoles}
+                            validated={validatedSteps.includes("questions")}
+                            onQuestionRolesChange={handleQuestionRolesChange}
+                            onValidate={() => handleStepValidated("questions")}
+                        />
+                    )}
+
+                    {activeStep === "responses" && (
+                        <DataImportResponsesStep
+                            importId={importId}
+                            columns={responseColumns}
+                            codeColumns={codeColumns}
+                            ignoredColumns={ignoredColumns}
+                            responseLabels={responseLabels}
+                            validated={validatedSteps.includes("responses")}
+                            onResponseLabelsChange={handleResponseLabelsChange}
+                            onIgnoredColumnsChange={handleIgnoredColumnsChange}
+                            onValidate={() => handleStepValidated("responses")}
                         />
                     )}
                 </>
