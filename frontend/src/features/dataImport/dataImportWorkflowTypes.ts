@@ -9,7 +9,6 @@ export const DATA_IMPORT_WORKFLOW_STEPS: DataImportWorkflowStep[] = [
 ];
 
 export type DataImportResponseLabel = {
-    label: string;
     ignored: boolean;
 };
 

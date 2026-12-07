@@ -980,11 +980,9 @@
       "responses": {
          "badge": "Étape 4",
          "title": "Réponses",
-         "description": "Une colonne de réponses est liée à une question lorsque son nom est identique au code de la question. Associez ensuite chaque code de réponse à un libellé, ou ignorez les colonnes qui ne doivent pas être importées.",
+         "description": "Une colonne de réponses est liée à une question lorsque son nom est identique au code de la question. Ignorez les colonnes ou les codes qui ne doivent pas être importés.",
          "searchPlaceholder": "Rechercher une colonne...",
          "loadingCodes": "Chargement des codes de questions...",
-         "fillAll": "Reprendre les valeurs comme libellés partout",
-         "fillColumn": "Reprendre les valeurs comme libellés",
          "ignoreUnlinked": "Ignorer les colonnes sans question",
          "ignoreColumn": "Ignorer la colonne",
          "restoreColumn": "Ne plus ignorer",
@@ -1015,13 +1013,9 @@
          "codes_other": "{{count}} codes",
          "code": "Code",
          "count": "Occurrences",
-         "label": "Libellé",
-         "labelPlaceholder": "Libellé de la réponse",
          "ignore": "Ignorer",
          "summary_one": "{{count}} colonne de réponses liée",
-         "summary_other": "{{count}} colonnes de réponses liées",
-         "missingLabels_one": "{{count}} code n’a pas encore de libellé.",
-         "missingLabels_other": "{{count}} codes n’ont pas encore de libellé."
+         "summary_other": "{{count}} colonnes de réponses liées"
       },
       "metadata": {
          "title": "Métadonnées du jeu de donnée",
