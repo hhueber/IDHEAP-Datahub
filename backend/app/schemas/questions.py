@@ -19,9 +19,15 @@ class QuestionList(BaseModel):
     items: list[QuestionItem]
 
 
+class ProjectBrief(BaseModel):
+    uid: int
+    name: str
+
+
 class SurveyBrief(BaseModel):
     uid: int
     year: int
+    project_uid: int
 
 
 class HomeBootstrap(BaseModel):
@@ -29,5 +35,6 @@ class HomeBootstrap(BaseModel):
 
     message: str
     surveys: list[SurveyBrief]
+    projects: list[ProjectBrief]
     globals: QuestionList
     themeConfig: ThemeConfig
