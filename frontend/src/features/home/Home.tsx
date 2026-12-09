@@ -45,6 +45,9 @@ export default function Home() {
     const [granularity, setGranularity] =
         useState<ChoroplethGranularity>("commune");
 
+    // Project selector
+    const [selectedProject, setSelectedProject] = useState<number | null>(null);
+
     // appel bootstrap
     const { data, loading, error, errorKey } = useBootstrap();
 
@@ -100,6 +103,10 @@ export default function Home() {
                     {
                         element: "#basemap-btn",
                         intro: t("home.tour.basemap"),
+                    },
+                    {
+                        element: "#project-selector",
+                        intro: t("home.tour.project-selector"),
                     },
                     {
                         element: "#year-selector",
@@ -312,6 +319,14 @@ export default function Home() {
                         onSurveyChange={(uid) => {
                             setSelectedSurveyUid(uid);
                             // reset question quand on change de scope
+                            setSelectedQuestionUid(null);
+                            setGlobalYear(null);
+                        }}
+                        selectedProjectUid={selectedProject}
+                        onProjectChange={(uid) => {
+                            setSelectedProject(uid);
+                            // l'année choisie peut ne pas exister dans le nouveau projet
+                            setSelectedSurveyUid(GLOBAL_UID);
                             setSelectedQuestionUid(null);
                             setGlobalYear(null);
                         }}

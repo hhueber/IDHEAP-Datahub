@@ -11,6 +11,7 @@ import GlobalQuestionTimeline from "@/features/home/components/GlobalQuestionTim
 import QuestionCollectionsPanel from "@/features/questions/components/QuestionCollectionsPanel";
 import DraggableQuestionCard from "@/features/questions/components/DraggableQuestionCard";
 import { useQuestionCollections } from "@/features/questions/hooks/useQuestionCollections";
+import HomeProjectSelector from "@/features/home/components/HomeProjectSelector";
 import type {
     QuestionCollectionKind,
     StoredQuestionItem,
@@ -24,6 +25,8 @@ type Props = {
     loading: boolean;
     error: Error | null;
     errorKey?: string | null;
+    selectedProjectUid: number | null;
+    onProjectChange: (uid: number | null) => void;
     selectedSurveyUid: number;
     onSurveyChange: (uid: number) => void;
     selectedQuestionUid: number | null;
@@ -40,6 +43,8 @@ export default function HomeInfoPanel({
     loading,
     error,
     errorKey,
+    selectedProjectUid,
+    onProjectChange,
     selectedSurveyUid,
     onSurveyChange,
     selectedQuestionUid,
@@ -57,9 +62,22 @@ export default function HomeInfoPanel({
     const { saved, addToCollection, removeFromCollection, isSaved } =
         useQuestionCollections();
 
+    // Tant qu'aucun projet n'est choisi, on ne propose ni années ni questions
+    const hasProject = selectedProjectUid != null;
+
+    const projectSurveys = useMemo(
+        () =>
+            hasProject
+                ? (data?.surveys ?? []).filter(
+                      (s) => s.project_uid === selectedProjectUid,
+                  )
+                : [],
+        [data?.surveys, selectedProjectUid, hasProject],
+    );
+
     const surveysWithGlobal = useMemo(
-        () => [{ uid: GLOBAL_UID, year: Number.NaN }, ...(data?.surveys ?? [])],
-        [data?.surveys],
+        () => [{ uid: GLOBAL_UID, year: Number.NaN }, ...projectSurveys],
+        [projectSurveys],
     );
 
     const showGlobals = selectedSurveyUid === GLOBAL_UID;
@@ -154,7 +172,7 @@ export default function HomeInfoPanel({
     const surveyYear = data?.surveys?.find(
         (s) => s.uid === selectedSurveyUid,
     )?.year;
-    const showGlobalTimeline = showGlobals != null;
+    const showGlobalTimeline = hasProject && showGlobals;
 
     return (
         <div className="space-y-4 px-3 py-2">
@@ -184,6 +202,31 @@ export default function HomeInfoPanel({
                     )}
                 </section>
             )}
+            {/* Carte sélection projet */}
+            <section
+                id="project-selector"
+                className="rounded-2xl shadow-sm p-4"
+                style={{
+                    backgroundColor: background,
+                    borderWidth: 1,
+                    borderStyle: "solid",
+                    borderColor: borderColor,
+                }}
+            >
+                <h2
+                    className="text-sm font-semibold mb-2"
+                    style={{ color: textColor }}
+                >
+                    {t("home.sectionProject")}
+                </h2>
+                <div className="max-w-sm">
+                    <HomeProjectSelector
+                        projects={data?.projects ?? []}
+                        valueUid={selectedProjectUid}
+                        onChange={onProjectChange}
+                    />
+                </div>
+            </section>
 
             {/* Carte sélection année */}
             <section
@@ -206,13 +249,22 @@ export default function HomeInfoPanel({
 
                 {/* Dropdown choix année ou global */}
                 <div className="max-w-sm">
-                    <YearSelector
-                        surveys={surveysWithGlobal}
-                        valueUid={selectedSurveyUid}
-                        onChange={(s) => onSurveyChange(s.uid)}
-                        placeholder={t("home.chooseYear")}
-                        globalLabel={t("home.globalOption")}
-                    />
+                    {hasProject ? (
+                        <YearSelector
+                            surveys={surveysWithGlobal}
+                            valueUid={selectedSurveyUid}
+                            onChange={(s) => onSurveyChange(s.uid)}
+                            placeholder={t("home.chooseYear")}
+                            globalLabel={t("home.globalOption")}
+                        />
+                    ) : (
+                        <p
+                            className="text-xs opacity-60"
+                            style={{ color: textColor }}
+                        >
+                            {t("home.selectProjectFirst")}
+                        </p>
+                    )}
                 </div>
 
                 {/* Timeline uniquement si une question globale est sélectionnée */}
@@ -246,7 +298,7 @@ export default function HomeInfoPanel({
                             <GlobalQuestionTimeline
                                 visible={showGlobalTimeline}
                                 isGlobal={showGlobals}
-                                allYears={[...(data?.surveys ?? [])]
+                                allYears={[...projectSurveys]
                                     .map((s) => s.year)
                                     .filter((y) => Number.isFinite(y))}
                                 enabledYears={years}
@@ -300,7 +352,11 @@ export default function HomeInfoPanel({
                         </div>
 
                         <div className="max-h-72 overflow-y-auto grid grid-cols-1 gap-2">
-                            {showGlobals ? (
+                            {!hasProject ? (
+                                <EmptyHint
+                                    text={t("home.selectProjectFirst")}
+                                />
+                            ) : showGlobals ? (
                                 !loading &&
                                 !error &&
                                 (visibleQuestions.length ? (
