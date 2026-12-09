@@ -20,6 +20,10 @@
    "home": {
       "openPanel": "Ouvrir le panneau",
       "close": "Fermer",
+      "sectionProject": "Projet",
+      "chooseProject": "Choisir un projet",
+      "noProjects": "Aucun projet",
+      "selectProjectFirst": "Veuillez d'abord sélectionner un projet.",
       "sectionDates": "Dates",
       "sectionQuestions": "Questions",
       "selectionQuestions": "Sélection de questions",
@@ -37,6 +41,9 @@
       "timelineUnavailable": "Indisponible",
       "selectQuestionFirst": "Choisissez une question",
       "selectDate": "Choisissez une date",
+      "tour": {
+         "project-selector": "Passons maintenant à la partie intéressante. Commencez par choisir le projet dont vous souhaitez explorer les données."
+      },
       "question_collections": {
          "saved": {
             "title": "Accès rapide",
