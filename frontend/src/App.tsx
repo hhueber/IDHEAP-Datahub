@@ -26,6 +26,7 @@ import RequirePermission from "@/components/RequirePermission";
 import AdminUsersPage from "@/features/admin/users/AdminUsersPage";
 import DataImportPage from "@/features/dataImport/DataImportPage";
 import ExportDataPage from "@/features/export/ExportDataPage";
+import ProjectAllPage from "@/features/pageAll/ProjectAllPage";
 
 export default function App() {
     return (
@@ -63,11 +64,21 @@ export default function App() {
                             </RequirePermission>
                         }
                     />
+
                     <Route
                         path="/admin/surveys/new"
                         element={
                             <RequirePermission scope="DATASET" level="MANAGE">
                                 <DataImportPage />
+                            </RequirePermission>
+                        }
+                    />
+
+                    <Route
+                        path="/admin/projects"
+                        element={
+                            <RequirePermission scope="PROJECT" level="READ">
+                                <ProjectAllPage />
                             </RequirePermission>
                         }
                     />

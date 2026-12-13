@@ -13,6 +13,7 @@ class EntityEnum(str, Enum):
     option = "option"
     survey = "survey"
     answer = "answer"
+    project = "project"
 
 
 class OrderByEnum(str, Enum):

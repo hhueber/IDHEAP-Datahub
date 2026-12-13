@@ -10,7 +10,8 @@ export type Entity =
     | "question_category"
     | "option"
     | "survey"
-    | "answer";
+    | "answer"
+    | "project";
 
 export type AllItem = {
     uid: number;

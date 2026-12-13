@@ -92,6 +92,32 @@ ENTITY_META = {
             )
         ],
     ),
+    "project": ShowMeta(
+        entity="project",
+        title_key="name",
+        hide_keys=["uid"],
+        fields=[
+            ShowMetaField(key="name", label="Name"),
+        ],
+        languages=None,
+        actions=ShowMetaActions(can_edit=False, can_delete=False),
+        children=[
+            ShowMetaChild(
+                key="surveys",
+                title="Surveys",
+                entity="survey",
+                relation_type="direct",
+                fk_field="project_uid",
+                per_page=10,
+                columns=[
+                    ShowChildColumn(key="uid", label="UID", kind="number"),
+                    ShowChildColumn(key="name", label="Name"),
+                    ShowChildColumn(key="year", label="Year", kind="year"),
+                ],
+                actions=ShowMetaChildActions(show=True, delete=True),
+            )
+        ],
+    ),
     "survey": ShowMeta(
         entity="survey",
         title_key="name",

@@ -3,6 +3,7 @@ export enum Entity {
     District = "district",
     Canton = "canton",
 
+    Project = "project",
     Survey = "survey",
     QuestionPerSurvey = "question_per_survey",
     QuestionGlobal = "question_global",
