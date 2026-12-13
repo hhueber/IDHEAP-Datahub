@@ -8,6 +8,7 @@ from app.models.canton import Canton
 from app.models.commune import Commune
 from app.models.district import District
 from app.models.option import Option
+from app.models.project import Project
 from app.models.question_category import QuestionCategory
 from app.models.question_global import QuestionGlobal
 from app.models.question_per_survey import QuestionPerSurvey
@@ -24,6 +25,7 @@ ENTITY_MODEL_MAP: dict[EntityEnum, type[Any]] = {
     EntityEnum.question_category: QuestionCategory,
     EntityEnum.option: Option,
     EntityEnum.answer: Answer,
+    EntityEnum.project: Project,
 }
 
 
