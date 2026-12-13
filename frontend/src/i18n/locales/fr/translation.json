@@ -493,10 +493,15 @@
       "logout": "Se déconnecter",
       "sections": {
          "dashboard": "Dashboard",
+         "project": "Projet",
          "survey": "Survey",
          "qa": "Questions & Answers",
          "places": "Lieux",
          "administration": "Administration"
+      },
+      "project": {
+         "_": "Project",
+         "all": "Tous"
       },
       "survey": {
          "_": "Survey",
