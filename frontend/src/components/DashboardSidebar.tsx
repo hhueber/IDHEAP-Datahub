@@ -189,6 +189,19 @@ export default function DashboardSidebar() {
             permission: { scope: "DATASET", level: "READ" },
         },
         {
+            key: "project",
+            labelKey: "dashboardSidebar.sections.project",
+            permission: { scope: "PROJECT", level: "READ" },
+            children: [
+                {
+                    key: "project-all",
+                    labelKey: "dashboardSidebar.project.all",
+                    to: "/admin/projects",
+                    permission: { scope: "PROJECT", level: "READ" },
+                },
+            ],
+        },
+        {
             key: "survey",
             labelKey: "dashboardSidebar.sections.survey",
             permission: { scope: "DATASET", level: "READ" },

@@ -12,6 +12,7 @@ from app.models.commune import Commune
 from app.models.district import District
 from app.models.metadata import Metadata
 from app.models.option import Option
+from app.models.project import Project
 from app.models.question_category import QuestionCategory
 from app.models.question_global import QuestionGlobal
 from app.models.question_per_survey import QuestionPerSurvey
@@ -250,6 +251,12 @@ ENTITY_CONFIG: dict[EntityEnum, EntityConfig] = {
             "value",
         ],
     ),
+    EntityEnum.project: EntityConfig(
+        Project,
+        None,
+        default_sort=OrderByEnum.name,
+        search_extra_attrs=[],
+    ),
 }
 
 
@@ -272,6 +279,9 @@ def _name_expr_for_entity(
         return _localized_text_or_label(ENTITY_CONFIG[entity].model, lang)
 
     if entity == EntityEnum.survey:
+        return Metadata.name
+
+    if entity == EntityEnum.project:
         return Metadata.name
 
     if entity == EntityEnum.answer:
@@ -328,6 +338,13 @@ def _build_base_stmt(entity: EntityEnum, lang: PageAllLangEnum | str) -> Select[
             .outerjoin(Metadata, Metadata.survey_uid == Survey.uid)
         )
 
+    if entity == EntityEnum.project:
+        return (
+            select(*columns)
+            .select_from(Project)
+            .outerjoin(Metadata, Metadata.project_uid == Project.uid)
+        )
+
     if entity == EntityEnum.answer:
         return (
             select(*columns)
@@ -348,6 +365,13 @@ def _build_count_stmt(entity: EntityEnum) -> Select[Any]:
             select(func.count(Survey.uid))
             .select_from(Survey)
             .outerjoin(Metadata, Metadata.survey_uid == Survey.uid)
+        )
+
+    if entity == EntityEnum.project:
+        return (
+            select(func.count(Project.uid))
+            .select_from(Project)
+            .outerjoin(Metadata, Metadata.project_uid == Project.uid)
         )
 
     if entity == EntityEnum.answer:
@@ -743,6 +767,14 @@ async def get_page_for_uid(
             .select_from(Survey)
             .outerjoin(Metadata, Metadata.survey_uid == Survey.uid)
         )
+
+    elif entity == EntityEnum.project:
+        uid_col = Project.uid
+        base_query = (
+            select(sort_col, Project.uid)
+            .select_from(Project)
+            .outerjoin(Metadata, Metadata.project_uid == Project.uid)
+        )
     else:
         uid_col = model.uid
         base_query = select(sort_col, model.uid)
@@ -778,6 +810,13 @@ async def get_page_for_uid(
             select(func.count(Survey.uid))
             .select_from(Survey)
             .outerjoin(Metadata, Metadata.survey_uid == Survey.uid)
+            .where(before_conditions)
+        )
+    elif entity == EntityEnum.project:
+        count_stmt = (
+            select(func.count(Project.uid))
+            .select_from(Project)
+            .outerjoin(Metadata, Metadata.project_uid == Project.uid)
             .where(before_conditions)
         )
     else:
