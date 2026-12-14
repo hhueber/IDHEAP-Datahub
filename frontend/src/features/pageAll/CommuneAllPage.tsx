@@ -33,6 +33,7 @@ export default function CommuneAllPage() {
                 truncate: true,
                 maxWidthClassName: "max-w-[360px]",
                 editable: false,
+                clickable: true,
             },
         ],
         [],

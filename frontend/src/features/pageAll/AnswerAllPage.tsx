@@ -40,6 +40,7 @@ export default function AnswerAllPage() {
                 truncate: true,
                 maxWidthClassName: "max-w-[460px]",
                 editable: false,
+                clickable: true,
             },
             {
                 key: "commune",

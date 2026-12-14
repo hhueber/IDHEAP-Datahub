@@ -33,6 +33,7 @@ export default function DistrictAllPage() {
                 truncate: true,
                 maxWidthClassName: "max-w-[320px]",
                 editable: false,
+                clickable: true,
             },
         ],
         [],

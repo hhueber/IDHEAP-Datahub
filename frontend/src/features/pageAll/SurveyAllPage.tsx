@@ -29,6 +29,7 @@ export default function SurveyAllPage() {
                 kind: "text",
                 editable: allowEdit,
                 editKey: "name",
+                clickable: true,
             },
             {
                 key: "year",

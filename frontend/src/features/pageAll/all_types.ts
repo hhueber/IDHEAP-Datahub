@@ -70,6 +70,8 @@ export type ColumnConfig = {
     editKey?: keyof AllItem | string | ((lang: PageAllLang) => string);
     // Type utilisé pour caster la valeur avant l'envoi au backend.
     kind?: EditableKind;
+    // Est ce qu'on peut cliquer sur la colonne pour aller dans show ?
+    clickable?: boolean;
 };
 
 export type ActionsConfig = {

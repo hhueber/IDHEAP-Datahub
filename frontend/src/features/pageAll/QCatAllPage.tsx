@@ -29,6 +29,7 @@ export default function QuestionCategoryAllPage() {
                 kind: "text",
                 editable: allowEdit,
                 editKey: "label",
+                clickable: true,
             },
         ],
         [allowEdit],

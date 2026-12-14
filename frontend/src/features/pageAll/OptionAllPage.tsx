@@ -39,6 +39,7 @@ export default function OptionAllPage() {
                 kind: "text",
                 editable: allowEdit,
                 editKey: "label_",
+                clickable: true,
             },
         ],
         [allowEdit],

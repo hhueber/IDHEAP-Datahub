@@ -29,6 +29,7 @@ export default function QuestionGlobalAllPage() {
                 kind: "text",
                 editable: allowEdit,
                 editKey: (lang) => `text_${lang}`,
+                clickable: true,
             },
         ],
         [allowEdit],

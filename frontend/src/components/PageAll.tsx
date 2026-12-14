@@ -221,8 +221,11 @@ export default function PageAll({
         setPage(1);
     };
 
-    const hasActions =
-        !!actions && (actions.show || actions.edit || actions.delete);
+    const hasActions = !!actions && (actions.edit || actions.delete);
+
+    const goToShow = (row: AllItem) => {
+        navigate(`/admin/places/show/${entity}/${row.uid}`);
+    };
 
     // Constante pour UI
     const controlCls =
@@ -470,6 +473,48 @@ export default function PageAll({
                                                           ? "text-right"
                                                           : "text-left";
 
+                                                const editingCell =
+                                                    inlineEdit.isEditingRow(
+                                                        row,
+                                                    ) &&
+                                                    inlineEdit.canEditColumn(
+                                                        col,
+                                                    );
+
+                                                const cell = (
+                                                    <PageAllEditableCell
+                                                        row={row}
+                                                        col={col}
+                                                        lang={lang}
+                                                        content={content}
+                                                        isEditing={editingCell}
+                                                        draftValue={
+                                                            inlineEdit.draft[
+                                                                getColumnEditKey(
+                                                                    col,
+                                                                    lang,
+                                                                )
+                                                            ] ?? ""
+                                                        }
+                                                        textColor={textColor}
+                                                        background={background}
+                                                        borderColor={
+                                                            borderColor
+                                                        }
+                                                        hoverText07={
+                                                            hoverText07
+                                                        }
+                                                        onChange={
+                                                            inlineEdit.updateDraft
+                                                        }
+                                                    />
+                                                );
+
+                                                const isClickable =
+                                                    !!col.clickable &&
+                                                    !!actions?.show &&
+                                                    !editingCell;
+
                                                 return (
                                                     <td
                                                         key={col.key}
@@ -479,44 +524,27 @@ export default function PageAll({
                                                             color: textColor,
                                                         }}
                                                     >
-                                                        <PageAllEditableCell
-                                                            row={row}
-                                                            col={col}
-                                                            lang={lang}
-                                                            content={content}
-                                                            isEditing={
-                                                                inlineEdit.isEditingRow(
-                                                                    row,
-                                                                ) &&
-                                                                inlineEdit.canEditColumn(
-                                                                    col,
-                                                                )
-                                                            }
-                                                            draftValue={
-                                                                inlineEdit
-                                                                    .draft[
-                                                                    getColumnEditKey(
-                                                                        col,
-                                                                        lang,
+                                                        {isClickable ? (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    goToShow(
+                                                                        row,
                                                                     )
-                                                                ] ?? ""
-                                                            }
-                                                            textColor={
-                                                                textColor
-                                                            }
-                                                            background={
-                                                                background
-                                                            }
-                                                            borderColor={
-                                                                borderColor
-                                                            }
-                                                            hoverText07={
-                                                                hoverText07
-                                                            }
-                                                            onChange={
-                                                                inlineEdit.updateDraft
-                                                            }
-                                                        />
+                                                                }
+                                                                className="max-w-full text-left font-medium underline-offset-2 hover:underline focus:outline-none focus-visible:underline cursor-pointer"
+                                                                style={{
+                                                                    color: textColor,
+                                                                }}
+                                                                title={t(
+                                                                    "dashboardSidebar.pageAll.show",
+                                                                )}
+                                                            >
+                                                                {cell}
+                                                            </button>
+                                                        ) : (
+                                                            cell
+                                                        )}
                                                     </td>
                                                 );
                                             })}
@@ -527,42 +555,6 @@ export default function PageAll({
                                                     style={{ borderColor }}
                                                 >
                                                     <div className="flex flex-wrap gap-1">
-                                                        {actions?.show && (
-                                                            <button
-                                                                type="button"
-                                                                className={`
-                                  px-2 py-1 text-xs rounded border
-                                  hover:[background-color:var(--pageall-btn-hover-bg)]
-                                `}
-                                                                style={
-                                                                    {
-                                                                        backgroundColor:
-                                                                            background,
-                                                                        borderColor,
-                                                                        color: textColor,
-                                                                        "--pageall-btn-hover-bg":
-                                                                            hoverPrimary04,
-                                                                    } as React.CSSProperties
-                                                                }
-                                                                onClick={() => {
-                                                                    if (
-                                                                        inlineEdit.isEditingRow(
-                                                                            row,
-                                                                        )
-                                                                    ) {
-                                                                        inlineEdit.cancelEditing();
-                                                                    }
-
-                                                                    navigate(
-                                                                        `/admin/places/show/${entity}/${row.uid}`,
-                                                                    );
-                                                                }}
-                                                            >
-                                                                {t(
-                                                                    "dashboardSidebar.pageAll.show",
-                                                                )}
-                                                            </button>
-                                                        )}
                                                         {actions?.edit && (
                                                             <button
                                                                 type="button"
