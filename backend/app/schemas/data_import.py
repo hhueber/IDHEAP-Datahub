@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
 from app.models.granularity import GranularityEnum
 
@@ -42,7 +42,6 @@ class ImportRoleEnum(str, Enum):
     text_it = "text_it"
     text_de = "text_de"
     text_rm = "text_rm"
-    year = "year"
 
 
 class DataImportUploadData(BaseModel):
@@ -50,7 +49,7 @@ class DataImportUploadData(BaseModel):
     filename: str
     display_name: str | None = None
     size: int
-    years: list[int] = Field(default_factory=list)
+    year: int
 
 
 class DataImportUploadResponse(BaseModel):
@@ -101,7 +100,7 @@ class DataImportAnalyzeData(BaseModel):
     columns: int
     cells: int
     orientation: ImportOrientationEnum
-    years: list[int] = Field(default_factory=list)
+    year: int
     detected_survey: DetectedSurvey
     sections: list[ImportSectionSummary] = Field(default_factory=list)
     columns_summary: list[ImportColumnSummary] = Field(default_factory=list)
@@ -223,7 +222,7 @@ class DataImportJobSummary(BaseModel):
     detected_survey_year: int | None = None
     files_count: int = 0
     resources_count: int = 0
-    years: list[int] = Field(default_factory=list)
+    year: int
 
 
 class DataImportListResponse(BaseModel):
@@ -312,7 +311,7 @@ class DataImportWorkspaceUploadData(BaseModel):
     size: int
     files_count: int
     resources_count: int
-    years: list[int] = Field(default_factory=list)
+    year: int
 
     resources: list[DataImportResourceSummary] = Field(default_factory=list)
 
@@ -336,33 +335,19 @@ class DataImportResourcesResponse(BaseModel):
     data: DataImportResourcesData
 
 
-class DataImportYearsPatch(BaseModel):
-    years: list[int] = Field(min_length=1)
-
-    @field_validator("years")
-    @classmethod
-    def validate_years(
-        cls,
-        years: list[int],
-    ) -> list[int]:
-        normalized_years = sorted(set(years))
-
-        for year in normalized_years:
-            if not 1000 <= year <= 9999:
-                raise ValueError("Each year must contain exactly four digits")
-
-        return normalized_years
+class DataImportYearPatch(BaseModel):
+    year: int = Field(ge=1000, le=9999)
 
 
-class DataImportYearsResponseData(BaseModel):
+class DataImportYearResponseData(BaseModel):
     import_id: str
-    years: list[int] = Field(default_factory=list)
+    year: int
 
 
-class DataImportYearsResponse(BaseModel):
+class DataImportYearResponse(BaseModel):
     success: bool
     detail: str
-    data: DataImportYearsResponseData
+    data: DataImportYearResponseData
 
 
 class DataImportCommitData(BaseModel):

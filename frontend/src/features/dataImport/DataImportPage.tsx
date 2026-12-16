@@ -462,7 +462,7 @@ export default function DataImportPage() {
         files: File[];
         displayName: string | null;
         project_id: number;
-        years: number[];
+        year: number;
     }) => {
         setLoadingStep("upload");
         setError(null);
@@ -746,7 +746,7 @@ export default function DataImportPage() {
                         ),
                     );
                 }}
-                onYearsSaved={(years) => {
+                onYearSaved={(year) => {
                     setAnalysis((currentAnalysis) => {
                         if (!currentAnalysis) {
                             return currentAnalysis;
@@ -754,7 +754,7 @@ export default function DataImportPage() {
 
                         return {
                             ...currentAnalysis,
-                            years,
+                            year,
                         };
                     });
 
@@ -763,7 +763,7 @@ export default function DataImportPage() {
                             job.import_id === importId
                                 ? {
                                       ...job,
-                                      years,
+                                      year,
                                   }
                                 : job,
                         ),

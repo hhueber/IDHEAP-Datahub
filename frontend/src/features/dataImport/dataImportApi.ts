@@ -14,7 +14,7 @@ import type {
     DataImportActiveResourceResponse,
     DataImportResourcesResponse,
     DataImportWorkspaceUploadResponse,
-    DataImportYearsResponse,
+    DataImportYearResponse,
     DataImportCommitResponse,
     NewProjectData,
     NewProjectResponse,
@@ -277,7 +277,7 @@ export async function uploadDataImportFiles(params: {
     files: File[];
     displayName: string | null;
     project_id: number;
-    years: number[];
+    year: number;
 }) {
     const formData = new FormData();
 
@@ -289,9 +289,7 @@ export async function uploadDataImportFiles(params: {
         formData.append("display_name", params.displayName.trim());
     }
 
-    for (const year of params.years) {
-        formData.append("years", String(year));
-    }
+    formData.append("year", String(params.year));
 
     if (params.project_id) {
         formData.append("project_id", String(params.project_id));
@@ -353,17 +351,17 @@ export async function selectDataImportResource(params: {
     );
 }
 
-export async function patchDataImportYears(params: {
+export async function patchDataImportYear(params: {
     importId: string;
-    years: number[];
+    year: number;
 }) {
-    return apiFetch<DataImportYearsResponse>(
-        `/data-import/${params.importId}/years`,
+    return apiFetch<DataImportYearResponse>(
+        `/data-import/${params.importId}/year`,
         {
             method: "PATCH",
             auth: true,
             body: {
-                years: params.years,
+                year: params.year,
             },
         },
     );

@@ -27,8 +27,8 @@ from app.schemas.data_import import (
     DataImportProjectMetadataResponse,
     DataImportUploadResponse,
     DataImportWorkspaceUploadResponse,
-    DataImportYearsPatch,
-    DataImportYearsResponse,
+    DataImportYearPatch,
+    DataImportYearResponse,
     DataProjectResponse,
     ImportSectionEnum,
 )
@@ -59,7 +59,7 @@ from app.services.data_import.data_import_service import (
     preview_import_section,
     save_import_upload,
     update_import_display_name,
-    update_import_years,
+    update_import_year,
 )
 
 router = APIRouter()
@@ -68,12 +68,12 @@ router = APIRouter()
 @router.post("/upload", response_model=DataImportUploadResponse)
 async def upload_data_file(
     file: UploadFile = File(...),
-    years: list[int] = Form(...),
+    year: int = Form(...),
     _current_user=Depends(
         require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
     ),
 ):
-    data = await save_import_upload(file=file, years=years)
+    data = await save_import_upload(file=file, year=year)
 
     return {
         "success": True,
@@ -345,22 +345,22 @@ async def get_data_import_summary(
     }
 
 
-@router.patch("/{import_id}/years", response_model=DataImportYearsResponse)
-async def update_data_import_years(
+@router.patch("/{import_id}/year", response_model=DataImportYearResponse)
+async def update_data_import_year(
     import_id: str,
-    payload: DataImportYearsPatch,
+    payload: DataImportYearPatch,
     _current_user=Depends(
         require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
     ),
 ):
-    data = await update_import_years(
+    data = await update_import_year(
         import_id=import_id,
-        years=payload.years,
+        year=payload.year,
     )
 
     return {
         "success": True,
-        "detail": "Import years updated",
+        "detail": "Import year updated",
         "data": data,
     }
 
@@ -406,7 +406,7 @@ async def confirm_data_import_columns(
 async def upload_data_files(
     files: list[UploadFile] = File(...),
     display_name: str | None = Form(None),
-    years: list[int] = Form(...),
+    year: int = Form(...),
     project_id: int = Form(...),
     db: AsyncSession = Depends(get_db),
     _current_user=Depends(
@@ -420,7 +420,7 @@ async def upload_data_files(
         files=files,
         display_name=display_name,
         project_id=project_id,
-        years=years,
+        year=year,
         db=db,
     )
 

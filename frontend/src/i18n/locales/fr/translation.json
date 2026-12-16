@@ -1152,10 +1152,10 @@
          "addSelected": "Ajouter les fichiers",
          "none": "Aucune ressource exploitable n’a été trouvée dans cet import."
       },
-      "years": {
-         "label": "Années concernées",
+      "year": {
+         "label": "Année concernée",
          "placeholder": "Par exemple : 2023",
-         "help": "Ajoutez une ou plusieurs années concernées par les fichiers importés.",
+         "help": "Ajoutez l'année concernée par les fichiers importés.",
          "add": "Ajouter",
          "remove": "Retirer l’année {{year}}",
          "required": "Ajoutez au moins une année.",
