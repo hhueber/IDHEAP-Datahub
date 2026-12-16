@@ -34,7 +34,6 @@ export type RoleType =
     | "text_it"
     | "text_de"
     | "text_rm"
-    | "year"
     | "unchosed";
 
 export type DataImportUploadResponse = {
@@ -45,7 +44,7 @@ export type DataImportUploadResponse = {
         filename: string;
         display_name: string | null;
         size: number;
-        years: number[];
+        year: number;
     };
 };
 
@@ -87,7 +86,7 @@ export type DataImportAnalyzeResponse = {
         columns: number;
         cells: number;
         orientation: ImportOrientation;
-        years: number[];
+        year: number;
         files_count?: number;
         resources_count?: number;
         detected_survey: {
@@ -184,7 +183,7 @@ export type DataImportJobSummary = {
     detected_survey_year: number | null;
     files_count: number;
     resources_count: number;
-    years: number[];
+    year: number;
 };
 
 export type Link = {
@@ -305,7 +304,7 @@ export type DataImportWorkspaceUploadData = {
     size: number;
     files_count: number;
     resources_count: number;
-    years: number[];
+    year: number;
     resources: DataImportResourceSummary[];
     added_resources: DataImportResourceSummary[];
 };
@@ -343,12 +342,12 @@ export type DataImportActiveResourceResponse = {
     };
 };
 
-export type DataImportYearsResponse = {
+export type DataImportYearResponse = {
     success: boolean;
     detail: string;
     data: {
         import_id: string;
-        years: number[];
+        year: number;
     };
 };
 

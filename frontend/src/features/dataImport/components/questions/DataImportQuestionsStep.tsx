@@ -24,7 +24,6 @@ const ROLE_OPTIONS: RoleType[] = [
     "text_fr",
     "text_it",
     "text_rm",
-    "year",
 ];
 
 export function DataImportQuestionsStep({
