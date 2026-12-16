@@ -121,7 +121,7 @@ def write_analysis(
 
 
 def read_dataset_metadata(import_dir: Path) -> dict[str, Any]:
-    path = get_workspace_dir(import_dir) / "dataset_metadata.json"
+    path = import_dir / "dataset_metadata.json"
     if not path.exists():
         raise ValueError("DatasetMetadata have not been generated yet")
 
@@ -129,8 +129,43 @@ def read_dataset_metadata(import_dir: Path) -> dict[str, Any]:
 
 
 def write_dataset_metadata(import_dir: Path, data: dict[str, Any]) -> None:
-    path = get_workspace_dir(import_dir) / "dataset_metadata.json"
+    path = import_dir / "dataset_metadata.json"
     write_json(path, data)
+
+
+def empty_mapping() -> dict[str, Any]:
+    return {
+        "version": 1,
+        "validated_steps": [],
+        "municipalities": None,
+        "questions": None,
+        "responses": None,
+    }
+
+
+def read_mapping(import_dir: Path) -> dict[str, Any]:
+    path = import_dir / "mapping.json"
+    if not path.exists():
+        return empty_mapping()
+    return read_json(path)
+
+
+def write_mapping(import_dir: Path, mapping: dict[str, Any]) -> None:
+    write_json(import_dir / "mapping.json", mapping)
+
+
+def read_commit_status(import_dir: Path) -> dict[str, Any]:
+    path = import_dir / "commit_status.json"
+
+    if not path.exists():
+        raise ValueError("Commit status hasn't been generated yet")
+
+    return read_json(path)
+
+
+def write_commit_status(import_dir: Path, commit_status: dict[str, Any]) -> None:
+    path = import_dir / "commit_status.json"
+    write_json(path, commit_status)
 
 
 def read_issues(
