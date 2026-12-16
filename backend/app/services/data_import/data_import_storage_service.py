@@ -154,11 +154,11 @@ def write_mapping(import_dir: Path, mapping: dict[str, Any]) -> None:
     write_json(import_dir / "mapping.json", mapping)
 
 
-def read_commit_status(import_dir: Path) -> dict[str, Any]:
+def read_commit_status(import_dir: Path) -> dict[str, Any] | None:
     path = import_dir / "commit_status.json"
 
     if not path.exists():
-        raise ValueError("Commit status hasn't been generated yet")
+        return None  # We don't raise an error cause it's a known case the first time we will load
 
     return read_json(path)
 
