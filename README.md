@@ -49,8 +49,8 @@ If you are a dev, please refer to our [CONTRIBUTING](CONTRIBUTING.md) file, and 
   <tbody>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.unil.ch/hhueber/"><img src="https://avatars.githubusercontent.com/u/219822042" width="100px;" alt="hhueber"/><br /><sub><b>hhueber</b></sub></a><br />Lead Developer</td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.unil.ch/Karilla/"><img src="https://avatars.githubusercontent.com/u/45608439" width="100px;" alt="Karilla"/><br /><sub><b>Karilla</b></sub></a><br />Developer</td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.unil.ch/Np93/"><img src="https://avatars.githubusercontent.com/u/101202172" width="100px;" alt="Np93"/><br /><sub><b>Np93</b></sub></a><br />Developer</td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Karilla"><img src="https://avatars.githubusercontent.com/u/45608439" width="100px;" alt="Karilla"/><br /><sub><b>Karilla</b></sub></a><br />Developer</td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Np93"><img src="https://avatars.githubusercontent.com/u/101202172" width="100px;" alt="Np93"/><br /><sub><b>Np93</b></sub></a><br />Developer</td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.unil.ch/matthieujacques/"><img src="https://avatars.githubusercontent.com/u/84565098" width="100px;" alt="matthieujacques"/><br /><sub><b>matthieujacques</b></sub></a><br />Former developer</td>
     </tr>
   </tbody>
