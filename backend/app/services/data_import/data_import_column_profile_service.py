@@ -177,9 +177,9 @@ def _empty_profile() -> dict[str, Any]:
         "unique_count": 0,
         "sample_values": [],
         "most_common_values": [],
-        "suggested_value_kind": "",
-        "numeric_min": 0,
-        "numeric_max": 0,
+        "suggested_value_kind": None,
+        "numeric_min": None,
+        "numeric_max": None,
         "atypical_values": [],
         "needs_review": False,
     }
