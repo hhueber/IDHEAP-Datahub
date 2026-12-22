@@ -1,0 +1,54 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
+import PageAll from "@/components/PageAll";
+import type { ColumnConfig, ActionsConfig } from "@/features/pageAll/all_types";
+import { useAuth } from "@/contexts/AuthContext";
+
+const PAGE_ACTIONS = {
+    show: true,
+    edit: true,
+    delete: true,
+} as const;
+
+export default function ProjectAllPage() {
+    const { t } = useTranslation();
+    const { can } = useAuth();
+
+    const allowShow = PAGE_ACTIONS.show && can("PROJECT", "READ");
+    const allowEdit = PAGE_ACTIONS.edit && can("PROJECT", "WRITE");
+    const allowDelete = PAGE_ACTIONS.delete && can("PROJECT", "MANAGE");
+
+    const columns = React.useMemo<ColumnConfig[]>(
+        () => [
+            {
+                key: "name",
+                labelKey: "dashboardSidebar.pageAll.name",
+                sortKey: "name",
+                truncate: true,
+                maxWidthClassName: "max-w-[360px]",
+                kind: "text",
+                editable: allowEdit,
+                editKey: "name",
+            },
+        ],
+        [allowEdit],
+    );
+
+    const actions: ActionsConfig = {
+        show: allowShow,
+        edit: allowEdit,
+        delete: allowDelete,
+    };
+
+    return (
+        <PageAll
+            title={t("dashboardSidebar.project._", "Projects")}
+            entity="project"
+            initialPerPage={10}
+            columns={columns}
+            actions={actions}
+            defaultSortBy="name"
+            defaultSortDir="asc"
+        />
+    );
+}

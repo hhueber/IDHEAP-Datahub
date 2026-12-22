@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.permissions import require_permission
 from app.config.roles import PermissionLevel, PermissionScope
 from app.db import get_db
+from app.models.metadata import Metadata
 from app.repositories.page_show_children_repo import (
     enrich_children_display_names,
     get_children_paginated,
@@ -43,6 +45,9 @@ async def show_entity(
 
     exclude = set(meta.hide_keys) if meta else {"uid"}
     data = serialize_columns(obj, exclude=exclude)
+
+    if entity == EntityEnum.project:
+        data["name"] = await _metadata_name(db, project_uid=uid)
 
     data = await enrich_show_relation_display_names(
         db=db,
@@ -106,6 +111,9 @@ async def show_children(
         rows=serialized,
         lang=lang,
     )
+    if child_entity == EntityEnum.survey:
+        for row in serialized:
+            row["name"] = await _metadata_name(db, survey_uid=row["uid"])
 
     return {
         "success": True,
@@ -145,3 +153,13 @@ async def show_entity_insights(
         "detail": "OK",
         "data": insights,
     }
+
+
+async def _metadata_name(
+    db: AsyncSession, *, project_uid: int | None = None, survey_uid: int | None = None
+):
+    col = Metadata.project_uid if project_uid is not None else Metadata.survey_uid
+    uid = project_uid if project_uid is not None else survey_uid
+    return (
+        await db.execute(select(Metadata.name).where(col == uid))
+    ).scalar_one_or_none()
