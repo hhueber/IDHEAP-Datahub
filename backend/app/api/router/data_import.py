@@ -17,6 +17,7 @@ from app.schemas.data_import import (
     DataImportDeleteResponse,
     DataImportIssuesResponse,
     DataImportListResponse,
+    DataImportMappingResponse,
     DataImportNamePatch,
     DataImportNameResponse,
     DataImportNewProject,
@@ -25,17 +26,26 @@ from app.schemas.data_import import (
     DataImportPreviewResponse,
     DataImportProjectMetadataData,
     DataImportProjectMetadataResponse,
+    DataImportStepEnum,
     DataImportUploadResponse,
     DataImportWorkspaceUploadResponse,
     DataImportYearPatch,
     DataImportYearResponse,
     DataProjectResponse,
     ImportSectionEnum,
+    MunicipalitiesStepPayload,
+    QuestionStepPayload,
+    ResponsesStepPayload,
 )
 from app.services.add_database.import_survey_service import import_new_survey_pipeline
 from app.services.add_database.survey_project_service import (
     create_project,
     get_projects,
+)
+from app.services.data_import.data_import_mapping_service import (
+    get_mapping_state,
+    save_mapping_step,
+    validate_metadata_step,
 )
 from app.services.data_import.data_import_metadata_service import (
     get_dataset_metadata,
@@ -63,6 +73,67 @@ from app.services.data_import.data_import_service import (
 )
 
 router = APIRouter()
+
+
+def _mapping_response(state: dict, validated: bool, requested: bool) -> dict:
+    if requested and not validated:
+        return {"success": False, "detail": "Step has error", "data": state}
+    return {"success": True, "detail": "Mapping Saved", "data": state}
+
+
+@router.get("/{import_id}/mapping", response_model=DataImportMappingResponse)
+async def get_data_import_mapping(
+    import_id: str,
+    _current_user=Depends(
+        require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
+    ),
+):
+    state = await get_mapping_state(import_id)
+    return {"success": True, "detail": "Mapping loaded", "data": state}
+
+
+@router.put(
+    "/{import_id}/mapping/municipalities", response_model=DataImportMappingResponse
+)
+async def put_mapping_municipalities(
+    import_id: str,
+    payload: MunicipalitiesStepPayload,
+    _current_user=Depends(
+        require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
+    ),
+):
+    state, validated = await save_mapping_step(
+        import_id, DataImportStepEnum.municipalities, payload
+    )
+    return _mapping_response(state, validated, payload.validate_step)
+
+
+@router.put("/{import_id}/mapping/questions", response_model=DataImportMappingResponse)
+async def put_mapping_questions(
+    import_id: str,
+    payload: QuestionStepPayload,
+    _current_user=Depends(
+        require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
+    ),
+):
+    state, validated = await save_mapping_step(
+        import_id, DataImportStepEnum.questions, payload
+    )
+    return _mapping_response(state, validated, payload.validate_step)
+
+
+@router.put("/{import_id}/mapping/responses", response_model=DataImportMappingResponse)
+async def put_mapping_responses(
+    import_id: str,
+    payload: ResponsesStepPayload,
+    _current_user=Depends(
+        require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
+    ),
+):
+    state, validated = await save_mapping_step(
+        import_id, DataImportStepEnum.responses, payload
+    )
+    return _mapping_response(state, validated, payload.validate_step)
 
 
 @router.post("/upload", response_model=DataImportUploadResponse)
@@ -134,7 +205,7 @@ async def patch_dataset_metadata(
     ),
 ):
     await update_dataset_metadata(import_id, payload)
-
+    validate_metadata_step(import_id)
     return {"success": True, "detail": "Dataset Metadata patched successfully"}
 
 

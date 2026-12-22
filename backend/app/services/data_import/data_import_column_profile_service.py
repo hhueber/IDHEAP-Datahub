@@ -2,6 +2,10 @@ from typing import Any
 
 import pandas as pd
 
+NUMERIC_TYPES = {"integer", "float"}
+DISCRETE_MAX_UNIQUE = 20
+DISCRETE_MAX_UNIQUE_RATION = 0.05
+
 MAX_SAMPLE_VALUES = 5
 MAX_MOST_COMMON_VALUES = 5
 
@@ -75,7 +79,7 @@ def enrich_columns_with_profiles(
             continue
 
         series = df.iloc[:, column_index]
-        profile = build_column_profile(series)
+        profile = build_column_profile(series, column.get("detected_type"))
 
         enriched_columns.append(
             {
@@ -87,7 +91,9 @@ def enrich_columns_with_profiles(
     return enriched_columns
 
 
-def build_column_profile(series: pd.Series) -> dict[str, Any]:
+def build_column_profile(
+    series: pd.Series, detected_type: str | None = None
+) -> dict[str, Any]:
     normalized = series.map(_normalize_value_for_profile)
 
     empty_mask = normalized.eq("")
@@ -97,12 +103,32 @@ def build_column_profile(series: pd.Series) -> dict[str, Any]:
     non_empty_count = int(non_empty_values.shape[0])
     unique_count = int(non_empty_values.nunique(dropna=True))
 
+    numeric = pd.to_numeric(non_empty_values, errors="coerce")
+    numeric_ok = numeric.notna()
+    is_numeric = detected_type in NUMERIC_TYPES
+
+    if is_numeric:
+        ratio = unique_count / non_empty_count if non_empty_count else 0
+        discrete = (
+            unique_count <= DISCRETE_MAX_UNIQUE or ratio < DISCRETE_MAX_UNIQUE_RATION
+        )
+        borderline = DISCRETE_MAX_UNIQUE < unique_count <= DISCRETE_MAX_UNIQUE * 2
+    else:
+        discrete, borderline = True, False
+
     return {
         "empty_count": empty_count,
         "non_empty_count": non_empty_count,
         "unique_count": unique_count,
         "sample_values": _build_sample_values(non_empty_values),
         "most_common_values": _build_most_common_values(non_empty_values),
+        "suggested_value_kind": "discrete" if discrete else "continuous",
+        "numeric_min": float(numeric[numeric_ok].min()) if numeric_ok.any() else None,
+        "numeric_max": float(numeric[numeric_ok].max()) if numeric_ok.any() else None,
+        "atypical_values": (_build_most_common_values(non_empty_values[~numeric_ok]))
+        if is_numeric
+        else [],
+        "needs_review": detected_type == "mixed" or borderline,
     }
 
 
@@ -151,6 +177,11 @@ def _empty_profile() -> dict[str, Any]:
         "unique_count": 0,
         "sample_values": [],
         "most_common_values": [],
+        "suggested_value_kind": "",
+        "numeric_min": 0,
+        "numeric_max": 0,
+        "atypical_values": [],
+        "needs_review": False,
     }
 
 
