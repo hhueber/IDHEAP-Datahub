@@ -1,8 +1,14 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repositories.question_repo import list_global_questions, normalize_lang
-from app.repositories.survey_repo import list_surveys_uid_year
-from app.schemas.questions import HomeBootstrap, QuestionItem, QuestionList, SurveyBrief
+from app.repositories.survey_repo import list_projects_brief, list_surveys_uid_year
+from app.schemas.questions import (
+    HomeBootstrap,
+    ProjectBrief,
+    QuestionItem,
+    QuestionList,
+    SurveyBrief,
+)
 from app.services.config_service import load_effective_config
 
 
@@ -12,7 +18,15 @@ async def get_home_bootstrap(
     lang = normalize_lang(accept_language)
     # surveys
     rows = await list_surveys_uid_year(db)
-    surveys = [SurveyBrief(uid=uid, year=year) for (uid, year) in rows]
+    surveys = [
+        SurveyBrief(uid=uid, year=year, project_uid=project)
+        for (uid, year, project) in rows
+    ]
+
+    projects = [
+        ProjectBrief(uid=uid, name=name)
+        for (uid, name) in await list_projects_brief(db)
+    ]
 
     # global questions: (uid, label, text)
     g_rows = await list_global_questions(db, lang)
@@ -25,6 +39,7 @@ async def get_home_bootstrap(
     return HomeBootstrap(
         message="Home bootstrap OK",
         surveys=surveys,
+        projects=projects,
         globals=QuestionList(items=globals_list),
         themeConfig=config,
     )
