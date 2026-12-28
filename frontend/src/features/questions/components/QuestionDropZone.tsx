@@ -1,6 +1,5 @@
 import type React from "react";
-import { useMemo, useState } from "react";
-import { useTheme } from "@/theme/useTheme";
+import { useState } from "react";
 import DraggableQuestionCard, {
   QUESTION_DRAG_MIME_TYPE,
 } from "@/features/questions/components/DraggableQuestionCard";
@@ -58,20 +57,10 @@ export default function QuestionDropZone({
   onSelectQuestion,
   selectedQuestionUid,
 }: Props) {
-  const { textColor, background, borderColor, hoverPrimary04, hoverText07 } = useTheme();
   const [isOver, setIsOver] = useState<boolean>(false);
   const { t } = useTranslation();
 
   const empty = items.length === 0;
-
-  const zoneStyle = useMemo<React.CSSProperties>(
-    () => ({
-      backgroundColor: isOver ? hoverPrimary04 : background,
-      borderColor: isOver ? hoverPrimary04 : borderColor,
-      color: textColor,
-    }),
-    [isOver, hoverPrimary04, background, borderColor, textColor]
-  );
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>): void => {
     const hasData = Array.from(e.dataTransfer.types).includes(QUESTION_DRAG_MIME_TYPE);
@@ -112,26 +101,23 @@ export default function QuestionDropZone({
       className={`
         rounded-2xl border transition-all duration-150
         h-[180px] flex flex-col
-        ${isOver ? "shadow-lg scale-[1.02]" : "shadow-sm"}
+        text-[var(--theme-text-color)]
+        ${isOver ? "shadow-lg scale-[1.02] bg-[var(--theme-hover-primary-04)] border-[var(--theme-hover-primary-04)]" : "shadow-sm bg-[var(--theme-background)] border-[var(--theme-border-color)]"}
       `}
-      style={zoneStyle}
     >
       <div className="p-4 flex flex-col h-full">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold">{title}</h3>
-            <p className="text-xs mt-1" style={{ color: hoverText07 }}>
+            <p className="text-xs mt-1 text-[var(--theme-hover-text-07)]">
               {description}
             </p>
           </div>
 
           <div
-            className="rounded-xl border px-2 py-1 text-[11px]"
-            style={{
-              borderColor,
-              backgroundColor: isOver ? background : hoverPrimary04,
-              color: textColor,
-            }}
+            className={`rounded-xl border px-2 py-1 text-[11px] border-[var(--theme-border-color)] text-[var(--theme-text-color)] ${
+              isOver ? "bg-[var(--theme-background)]" : "bg-[var(--theme-hover-primary-04)]"
+            }`}
           >
             {items.length}
           </div>
@@ -140,12 +126,9 @@ export default function QuestionDropZone({
         <div className="mt-3 max-h-40 overflow-y-auto space-y-2 pr-1">
           {empty ? (
             <div
-              className="rounded-xl border border-dashed px-3 py-4 text-sm text-center transition-all duration-150"
-              style={{
-                borderColor,
-                backgroundColor: isOver ? background : "transparent",
-                color: hoverText07,
-              }}
+              className={`rounded-xl border border-dashed px-3 py-4 text-sm text-center transition-all duration-150 border-[var(--theme-border-color)] text-[var(--theme-hover-text-07)] ${
+                isOver ? "bg-[var(--theme-background)]" : "bg-transparent"
+              }`}
             >
               {isOver ? t("home.question_drop_zone.release_to_add") : t("home.question_drop_zone.drag_question")}
             </div>

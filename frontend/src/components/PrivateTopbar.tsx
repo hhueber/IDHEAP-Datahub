@@ -23,7 +23,7 @@ export default function PrivateTopbar() {
   const { mode, toggleMode } = useThemeMode();
   const isDark = mode === "dark";
   
-  const { primary, textColor, background, borderColor, logoBackground, hoverPrimary10, hoverPrimary15, cfg } = useTheme();
+  const { cfg, logoBackground } = useTheme();
   const instanceName = cfg.instance_name;
   const DEFAULT_LOGO = "/img/idheap-dh.png";
   const logoUrlRaw = cfg.logo_url;
@@ -68,21 +68,10 @@ export default function PrivateTopbar() {
   const loc = useLocation();
   const isActive = (path: string) => loc.pathname === path || loc.pathname.startsWith(path + "/");
 
-  const pillStyle: React.CSSProperties = {
-    borderColor: borderColor,
-    color: primary,
-    backgroundColor: "transparent",
-  };
-
   return (
     <header
-      className="sticky top-0 z-50 w-full backdrop-blur"
-      style={{
-        backgroundColor: background,
-        borderBottom: `1px solid ${borderColor}`,
-        color: textColor,
-        height: "64px",
-      }}
+      className="sticky top-0 z-50 w-full backdrop-blur bg-[var(--theme-background)] border-b border-[var(--theme-border-color)] text-[var(--theme-text-color)]"
+      style={{ height: "64px" }}
     >
       <div className="h-full px-3 sm:px-5 flex items-center justify-between gap-3">
         {/* Brand */}
@@ -91,14 +80,11 @@ export default function PrivateTopbar() {
             <img
               src={logoUrl}
               alt={instanceName}
-              className="h-10 w-10 rounded-xl object-contain shadow"
-              style={{
-                backgroundColor: logoBackground,
-                border: `1px solid ${borderColor}`,
-              }}
+              className="h-10 w-10 rounded-xl object-contain shadow border border-[var(--theme-border-color)]"
+              style={{ backgroundColor: logoBackground }}
             />
             <div className="hidden sm:block min-w-0">
-              <div className="font-semibold truncate" style={{ color: primary }}>
+              <div className="font-semibold truncate text-[var(--theme-primary)]">
                 {instanceName}
               </div>
               <div className="text-xs opacity-80 truncate">
@@ -112,22 +98,18 @@ export default function PrivateTopbar() {
         <nav className="hidden md:flex items-center gap-2">
           <Link
             to="/dashboard"
-            className="px-3 py-2 rounded-lg text-sm font-medium transition"
-            style={{
-              color: primary,
-              backgroundColor: isActive("/dashboard") ? hoverPrimary10 : "transparent",
-            }}
+            className={`px-3 py-2 rounded-lg text-sm font-medium transition text-[var(--theme-primary)] ${
+              isActive("/dashboard") ? "bg-[var(--theme-hover-primary-10)]" : "bg-transparent"
+            }`}
           >
             {t("dashboard.title")}
           </Link>
 
           <Link
             to="/"
-            className="px-3 py-2 rounded-lg text-sm font-medium transition"
-            style={{
-              color: primary,
-              backgroundColor: isActive("/") ? hoverPrimary10 : "transparent",
-            }}
+            className={`px-3 py-2 rounded-lg text-sm font-medium transition text-[var(--theme-primary)] ${
+              isActive("/") ? "bg-[var(--theme-hover-primary-10)]" : "bg-transparent"
+            }`}
           >
             {t("nav.home")}
           </Link>
@@ -137,7 +119,7 @@ export default function PrivateTopbar() {
         <div className="flex items-center gap-2">
           {/* Lang visible */}
           <div className="hidden lg:flex items-center gap-2">
-            <span className="text-sm font-semibold" style={{ color: primary }}>
+            <span className="text-sm font-semibold text-[var(--theme-primary)]">
               {t("nav.language")}
             </span>
 
@@ -170,8 +152,7 @@ export default function PrivateTopbar() {
           <button
             type="button"
             onClick={toggleMode}
-            className="px-3 py-2 rounded-lg text-sm font-medium border transition"
-            style={pillStyle}
+            className="px-3 py-2 rounded-lg text-sm font-medium border transition border-[var(--theme-border-color)] text-[var(--theme-primary)] bg-transparent"
             aria-label={t("nav.theme")}
           >
             {isDark ? "Dark" : "Light"}
@@ -180,12 +161,7 @@ export default function PrivateTopbar() {
           {/* User + logout */}
           <div className="flex items-center gap-2 pl-1">
             <div
-              className="h-9 w-9 rounded-xl flex items-center justify-center text-sm font-bold border"
-              style={{
-                borderColor: borderColor,
-                backgroundColor: hoverPrimary15,
-                color: primary,
-              }}
+              className="h-9 w-9 rounded-xl flex items-center justify-center text-sm font-bold border border-[var(--theme-border-color)] bg-[var(--theme-hover-primary-15)] text-[var(--theme-primary)]"
               title={userName}
             >
               {initials}
@@ -194,18 +170,7 @@ export default function PrivateTopbar() {
             <button
               type="button"
               onClick={logout}
-              className="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition border"
-              style={{
-                borderColor: borderColor,
-                color: primary,
-                backgroundColor: "transparent",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.backgroundColor = hoverPrimary10;
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent";
-              }}
+              className="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium transition border border-[var(--theme-border-color)] text-[var(--theme-primary)] bg-transparent hover:bg-[var(--theme-hover-primary-10)]"
             >
               {t("dashboard.logout")}
             </button>

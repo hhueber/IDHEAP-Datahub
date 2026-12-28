@@ -50,42 +50,28 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const {
-    primary,
-    adaptiveTextColorPrimary,
-    background,
-    borderColor,
-    textColor,
-    hoverPrimary06,
-    hoverPrimary04,
-  } = useTheme();
-
   const isOutline = appearance === "outline";
 
   const appearanceClass = isOutline
     ? variant === "danger"
       ? "inline-flex items-center justify-center border border-red-500 text-red-600 font-medium transition hover:opacity-80 disabled:opacity-40"
-      : "inline-flex items-center justify-center border font-medium transition hover:opacity-80 disabled:opacity-40"
+      : "inline-flex items-center justify-center border border-[var(--theme-border-color)] text-[var(--theme-text-color)] font-medium transition hover:opacity-80 disabled:opacity-40"
     : variant === "secondary"
-      ? "border transition hover:[background-color:var(--button-hover-bg)]"
+      ? "bg-[var(--theme-background)] border border-[var(--theme-border-color)] text-[var(--theme-text-color)] transition hover:[background-color:var(--button-hover-bg)]"
       : variant === "danger"
         ? "bg-red-600 text-white disabled:opacity-60 transition hover:opacity-90"
-        : "disabled:opacity-60 transition hover:opacity-90";
+        : "bg-[var(--theme-primary)] text-[var(--theme-adaptive-text-color-primary)] disabled:opacity-60 transition hover:opacity-90";
 
-  const appearanceStyle: React.CSSProperties = isOutline
-    ? variant === "danger"
-      ? {}
-      : { borderColor, color: textColor }
-    : variant === "secondary"
+  // Point de personnalisation conservé (surchargé via `style` par certains
+  // appelants, ex. InsightsPanel/HomeInfoPanel) : seul le défaut change,
+  // il pointe désormais vers les variables globales au lieu de useTheme().
+  const appearanceStyle: React.CSSProperties | undefined =
+    !isOutline && variant === "secondary"
       ? ({
-          backgroundColor: background,
-          borderColor,
-          color: textColor,
-          "--button-hover-bg": size === "xs" ? hoverPrimary04 : hoverPrimary06,
+          "--button-hover-bg":
+            size === "xs" ? "var(--theme-hover-primary-04)" : "var(--theme-hover-primary-06)",
         } as React.CSSProperties)
-      : variant === "danger"
-        ? {}
-        : { backgroundColor: primary, color: adaptiveTextColorPrimary };
+      : undefined;
 
   return (
     <button
@@ -113,23 +99,19 @@ export function TextField({
   style,
   ...rest
 }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
-  const { background, borderColor, textColor } = useTheme();
-
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium mb-1">{label}</label>
       <input
         id={id}
         {...rest}
-        className={["w-full rounded-lg border px-3 py-2", className]
+        className={[
+          "w-full rounded-lg border px-3 py-2 bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]",
+          className,
+        ]
           .filter(Boolean)
           .join(" ")}
-        style={{
-          backgroundColor: background,
-          borderColor: borderColor,
-          color: textColor,
-          ...style,
-        }}
+        style={style}
       />
     </div>
   );
@@ -146,22 +128,18 @@ export function SelectField({
   label: string;
   children: React.ReactNode;
 } & React.SelectHTMLAttributes<HTMLSelectElement>) {
-  const { background, borderColor, textColor } = useTheme();
-
   return (
     <div>
       <label className="block text-sm font-medium mb-1">{label}</label>
       <select
         {...rest}
-        className={["w-full rounded-lg border px-3 py-2", className]
+        className={[
+          "w-full rounded-lg border px-3 py-2 bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]",
+          className,
+        ]
           .filter(Boolean)
           .join(" ")}
-        style={{
-          backgroundColor: background,
-          borderColor: borderColor,
-          color: textColor,
-          ...style,
-        }}
+        style={style}
       >
         {children}
       </select>
@@ -198,6 +176,45 @@ export function InlineEditBox({
   );
 }
 
+/**
+ * Bouton de fermeture icon-only (pas de bordure/fond, hover = changement de
+ * couleur uniquement). Étend les attributs natifs d'un <button>. Défauts
+ * centralisés sur les variables globales (texte -> primary au survol,
+ * usage le plus courant) `color`/`hoverColor` restent surchargeables pour
+ * les appelants qui ont réellement besoin d'une autre paire de couleurs.
+ */
+export function CloseButton({
+  color = "var(--theme-text-color)",
+  hoverColor = "var(--theme-primary)",
+  className = "",
+  style,
+  children,
+  ...rest
+}: {
+  color?: string;
+  hoverColor?: string;
+  children: React.ReactNode;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={["transition-colors hover:[color:var(--close-btn-hover-color)]", className]
+        .filter(Boolean)
+        .join(" ")}
+      style={
+        {
+          color,
+          "--close-btn-hover-color": hoverColor,
+          ...style,
+        } as React.CSSProperties
+      }
+    >
+      {children}
+    </button>
+  );
+}
+
 export type ModalShellProps = {
   title: React.ReactNode;
   onClose: () => void;
@@ -216,42 +233,32 @@ export function ModalShell({
   children,
   ...rest
 }: ModalShellProps) {
-  const { background, borderColor, textColor, primary, hoverText30 } = useTheme();
-
   return (
     <div
-      className={["fixed inset-0 z-50 flex justify-center", overlayClassName]
+      className={[
+        "fixed inset-0 z-50 flex justify-center bg-[var(--theme-hover-text-30)]",
+        overlayClassName,
+      ]
         .filter(Boolean)
         .join(" ")}
-      style={{ backgroundColor: hoverText30 }}
     >
       <div
         {...rest}
-        className={["border shadow-xl", className].filter(Boolean).join(" ")}
-        style={{
-          backgroundColor: background,
-          borderColor,
-          color: textColor,
-          ...style,
-        }}
+        className={[
+          "border shadow-xl bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        style={style}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className={titleClassName} style={{ color: textColor }}>
+          <h2 className={titleClassName}>
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-sm transition hover:[color:var(--modal-close-hover-color)]"
-            style={
-              {
-                color: textColor,
-                "--modal-close-hover-color": primary,
-              } as React.CSSProperties
-            }
-          >
+          <CloseButton onClick={onClose} className="text-sm">
             {"\u00D7"} {/* Signe Unicode pour ce symbole × */}
-          </button>
+          </CloseButton>
         </div>
         {children}
       </div>
@@ -361,7 +368,6 @@ export function SectionCard({
   as?: "section" | "div";
   children: React.ReactNode;
 }) {
-  const { textColor, background, borderColor } = useTheme();
   const Tag = as;
 
   return (
@@ -369,22 +375,17 @@ export function SectionCard({
       id={id}
       className={[
         SECTION_CARD_RADIUS_CLASSES[radius],
+        "border bg-[var(--theme-background)] border-[var(--theme-border-color)]",
         shadow ? "shadow-sm" : "",
         compact ? "p-3" : "p-4",
+        cascadeTextColor ? "text-[var(--theme-text-color)]" : "",
         className ?? "",
       ]
         .filter(Boolean)
         .join(" ")}
-      style={{
-        backgroundColor: background,
-        borderWidth: 1,
-        borderStyle: "solid",
-        borderColor: borderColor,
-        ...(cascadeTextColor ? { color: textColor } : null),
-      }}
     >
       {title && (
-        <h2 className={titleClassName} style={{ color: textColor }}>
+        <h2 className={[titleClassName, "text-[var(--theme-text-color)]"].filter(Boolean).join(" ")}>
           {title}
         </h2>
       )}
@@ -479,36 +480,32 @@ export function Pill({
 }
 
 export function KpiCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  const { primary, textColor, borderColor, cardBg, hoverPrimary06, hoverPrimary30, hoverText05 } = useTheme();
+  // textColor reste nécessaire en JS : teinte à 75% (hexToRgba) non exposée
+  // comme variable globale (usage unique, pas de nécessité démontrée d'en
+  // créer une pour ce seul cas).
+  const { textColor } = useTheme();
 
   return (
-    <div
-      className="rounded-2xl border p-5 sm:p-6 shadow-sm backdrop-blur transition hover:translate-y-[-1px]"
-      style={{ backgroundColor: cardBg, borderColor: borderColor }}
-    >
+    <div className="rounded-2xl border bg-[var(--theme-card-bg)] border-[var(--theme-border-color)] p-5 sm:p-6 shadow-sm backdrop-blur transition hover:translate-y-[-1px]">
       <div className="text-sm" style={{ color: hexToRgba(textColor, 0.75) }}>
         {label}
       </div>
 
       <div className="mt-1 flex items-end justify-between gap-2">
-        <div className="text-2xl font-bold" style={{ color: primary }}>
+        <div className="text-2xl font-bold text-[var(--theme-primary)]">
           {value}
         </div>
 
         <div
-          className="h-2 w-20 rounded-full overflow-hidden border"
-          style={{
-            borderColor: hoverPrimary30,
-            backgroundColor: hoverPrimary06,
-          }}
+          className="h-2 w-20 rounded-full overflow-hidden border border-[var(--theme-hover-primary-30)] bg-[var(--theme-hover-primary-06)]"
           aria-hidden
         >
-          <div className="h-full w-[60%]" style={{ backgroundColor: hoverPrimary30 }} />
+          <div className="h-full w-[60%] bg-[var(--theme-hover-primary-30)]" />
         </div>
       </div>
 
       {sub && (
-        <div className="mt-2 text-xs" style={{ color: hoverText05 }}>
+        <div className="mt-2 text-xs text-[var(--theme-hover-text-05)]">
           {sub}
         </div>
       )}

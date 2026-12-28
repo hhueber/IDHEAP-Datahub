@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import LoadingDots from "@/utils/LoadingDots";
 import PasswordField from "@/utils/PasswordField";
 import { Button, FormMessage } from "@/utils/UI";
-import { useTheme } from "@/theme/useTheme";
 
 export default function ChangePasswordPage() {
   const { t } = useTranslation();
@@ -15,8 +14,6 @@ export default function ChangePasswordPage() {
   const [submitting, setSubmitting] = useState(false);
   const [msgKey, setMsgKey] = useState<string | null>(null);
   const [errKey, setErrKey] = useState<string | null>(null);
-
-  const { textColor, background, borderColor, hoverText07 } = useTheme();
 
   // Maj champs + reset messages
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,13 +65,8 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <section className="p-6 max-w-xl"
-      style={{
-        backgroundColor: background,
-        borderColor: borderColor,
-        color: textColor,
-      }}>
-      <h1 className="text-2xl font-semibold mb-4" style={{ color: textColor }}>{t("changePassword.title")}</h1>
+    <section className="p-6 max-w-xl bg-[var(--theme-background)] text-[var(--theme-text-color)]">
+      <h1 className="text-2xl font-semibold mb-4">{t("changePassword.title")}</h1>
 
       <form className="space-y-4" onSubmit={onSubmit}>
         <PasswordField
@@ -97,7 +89,7 @@ export default function ChangePasswordPage() {
             onChange={onChange}
             autoComplete="new-password"
           />
-          <p className="text-xs mt-1" style={{ color: hoverText07 }}>{t("changePassword.passwordHelp")}</p>
+          <p className="text-xs mt-1 text-[var(--theme-hover-text-07)]">{t("changePassword.passwordHelp")}</p>
         </div>
 
         <PasswordField

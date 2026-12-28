@@ -1,7 +1,6 @@
 // masque ou pas les mot de passe
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/theme/useTheme";
 
 type Props = {
   id: string;
@@ -31,15 +30,13 @@ export default function PasswordField({
   variant = "default",
 }: Props) {
   const { t } = useTranslation();
-  
-  const { background, borderColor, textColor, hoverPrimary06 } = useTheme();
 
   const [visible, setVisible] = useState(false);
 
   const toggle = () => setVisible(v => !v);
   const aria = visible ? t("changePassword.hidePassword") : t("changePassword.showPassword");
 
-  const baseInput = "block w-full rounded border px-3 pr-12 py-2 text-sm leading-5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500";
+  const baseInput = "block w-full rounded border px-3 pr-12 py-2 text-sm leading-5 bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500";
   const variantInput = variant === "minimal" ? "rounded" : "rounded-lg";
   const spacing = hideLabel ? "" : "mt-1";
   const inputClass = className ? className : [baseInput, variantInput, spacing].join(" ").trim();
@@ -62,11 +59,6 @@ export default function PasswordField({
           placeholder={placeholder}
           autoComplete={autoComplete}
           required={required}
-          style={{
-            backgroundColor: background,
-            borderColor,
-            color: textColor,
-          }}
         />
 
         {/* Wrapper pleine hauteur de l'INPUT */}
@@ -80,17 +72,12 @@ export default function PasswordField({
               pointer-events-auto h-8 w-8
               grid place-items-center
               rounded-md
+              text-[var(--theme-text-color)]
               transition
               focus:outline-none
-              hover:[background-color:var(--pwd-toggle-hover-bg)]
+              hover:[background-color:var(--theme-hover-primary-06)]
             "
             title={aria}
-            style={
-              {
-                color: textColor,
-                "--pwd-toggle-hover-bg": hoverPrimary06,
-              } as React.CSSProperties
-            }
           >
             {visible ? (
               // oeil barré

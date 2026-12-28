@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { SectionCard } from "@/utils/UI";
+import { Button, SectionCard } from "@/utils/UI";
 import YearSelector from "@/features/home/components/YearSelector";
 import type { HomeBootstrap } from "@/features/home/services/homeApi";
 import { useSurveyQuestions } from "@/features/questions/hooks/useSurveyQuestions";
@@ -51,8 +52,6 @@ export default function HomeInfoPanel({
   onGranularityChange,
 }: Props) {
   const { t } = useTranslation();
-
-  const { textColor, background, borderColor, hoverPrimary04, hoverText07 } = useTheme();
 
   const {
     saved,
@@ -153,7 +152,7 @@ export default function HomeInfoPanel({
       {/* État global */}
       {(loading || error) && (
         <SectionCard compact>
-          {loading && <p className="text-sm" style={{ color: hoverPrimary04 }}>{t("common.loading")}</p>}
+          {loading && <p className="text-sm text-[var(--theme-hover-primary-04)]">{t("common.loading")}</p>}
           {error && (
             <p className="text-red-600">
               {t(errorKey ?? "home.bootstrapError")}
@@ -228,7 +227,7 @@ export default function HomeInfoPanel({
           <SectionCard id="question-selector" as="div" compact shadow={false}>
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold" style={{ color: textColor }}>
+                <h3 className="text-sm font-semibold text-[var(--theme-text-color)]">
                   {t("home.selectionQuestions")}
                 </h3>
               </div>
@@ -270,7 +269,7 @@ export default function HomeInfoPanel({
                 )
               ) : (
                 <>
-                  {loadingS && <p className="text-sm" style={{ color: hoverPrimary04 }}>{t("common.loading")}</p>}
+                  {loadingS && <p className="text-sm text-[var(--theme-hover-primary-04)]">{t("common.loading")}</p>}
                   {errorKeyS && <p className="text-red-600">{t(errorKeyS)}</p>}
 
                   {!loadingS && !errorKeyS && (
@@ -330,29 +329,21 @@ export default function HomeInfoPanel({
             const active = granularity === it.key;
 
             return (
-              <button
+              <Button
                 key={it.key}
-                type="button"
+                variant="secondary"
+                size="sm"
+                className="font-medium active:translate-y-[1px]"
                 onClick={() => onGranularityChange(it.key)}
-                onMouseEnter={(e) => {
-                  if (!active) e.currentTarget.style.backgroundColor = hoverPrimary04;
-                }}
-                onMouseLeave={(e) => {
-                  if (!active) e.currentTarget.style.backgroundColor = background;
-                }}
-                className="
-                  rounded-xl px-3 py-2 border text-sm font-medium
-                  transition-colors duration-150
-                  active:translate-y-[1px]
-                "
-                style={{
-                  borderColor,
-                  backgroundColor: active ? hoverPrimary04 : background,
-                  color: textColor,
-                }}
+                style={
+                  {
+                    ...(active && { backgroundColor: "var(--theme-hover-primary-04)" }),
+                    "--button-hover-bg": "var(--theme-hover-primary-04)",
+                  } as CSSProperties
+                }
               >
                 {it.label}
-              </button>
+              </Button>
             );
           })}
         </div>

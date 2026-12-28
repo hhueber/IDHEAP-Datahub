@@ -1,8 +1,7 @@
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 import LoadingDots from "@/utils/LoadingDots";
 import type { AllItem, Entity } from "@/features/pageAll/all_types";
-import { useTheme } from "@/theme/useTheme";
 
 type Props = {
   entity: Entity;
@@ -27,7 +26,6 @@ export function SearchBar({
 }: Props) {
   const { t } = useTranslation();
 
-  const { primary, background, borderColor, textColor, hoverPrimary06, hoverText07 } = useTheme();
   const showDropdown = search.trim().length > 0 && (searchLoading || suggestions.length > 0);
 
   const renderSuggestion = (suggestion: AllItem) => {
@@ -36,16 +34,14 @@ export function SearchBar({
         <>
           <div className="min-w-0 flex-1">
             <div
-              className="truncate font-medium"
-              style={{ color: textColor }}
+              className="truncate font-medium text-[var(--theme-text-color)]"
               title={suggestion.question ?? suggestion.name}
             >
               {suggestion.question ?? suggestion.name ?? "—"}
             </div>
 
             <div
-              className="mt-0.5 flex min-w-0 items-center gap-2 text-xs"
-              style={{ color: hoverText07 }}
+              className="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-[var(--theme-hover-text-07)]"
             >
               {suggestion.commune && (
                 <span className="min-w-0 truncate"
@@ -69,9 +65,7 @@ export function SearchBar({
           </div>
 
           {suggestion.year != null && (
-            <span className="ml-3 shrink-0 text-xs"
-              style={{ color: hoverText07 }}
-            >
+            <span className="ml-3 shrink-0 text-xs text-[var(--theme-hover-text-07)]">
               {suggestion.year}
             </span>
           )}
@@ -84,17 +78,14 @@ export function SearchBar({
         <div className="min-w-0 flex-1">
           <div className="truncate">
             <span
-              className="font-medium"
-              style={{ color: textColor }}
+              className="font-medium text-[var(--theme-text-color)]"
               title={suggestion.name}
             >
               {suggestion.name}
             </span>
 
             {suggestion.code && (
-              <span className="ml-2 text-xs"
-                style={{ color: hoverText07 }}
-              >
+              <span className="ml-2 text-xs text-[var(--theme-hover-text-07)]">
                 ({suggestion.code})
               </span>
             )}
@@ -102,9 +93,7 @@ export function SearchBar({
         </div>
 
         {suggestion.year != null && (
-          <span className="ml-3 shrink-0 text-xs"
-            style={{ color: hoverText07 }}
-          >
+          <span className="ml-3 shrink-0 text-xs text-[var(--theme-hover-text-07)]">
             {suggestion.year}
           </span>
         )}
@@ -129,25 +118,14 @@ export function SearchBar({
 
             onSearchSubmit(term);
           }}
-          className="h-9 w-full rounded border px-2 text-sm"
+          className="h-9 w-full rounded border px-2 text-sm bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]"
           placeholder={t("dashboardSidebar.pageAll.searchPlaceholder")}
-          style={{
-            backgroundColor: background,
-            borderColor: borderColor,
-            color: textColor,
-          }}
         />
         {search && (
           <button
             type="button"
             onClick={onClearSearch}
-            className="text-xs transition hover:[color:var(--search-clear-hover-color)]"
-            style={
-              {
-                color: hoverText07,
-                "--search-clear-hover-color": primary,
-              } as React.CSSProperties
-            }
+            className="text-xs transition text-[var(--theme-hover-text-07)] hover:text-[var(--theme-primary)]"
           >
             {t("dashboardSidebar.pageAll.clear")}
           </button>
@@ -156,15 +134,10 @@ export function SearchBar({
 
       {showDropdown && (
         <div
-          className="absolute left-0 right-0 top-full mt-1 border rounded max-h-56 overflow-y-auto text-sm shadow-sm z-50"
-          style={{
-            backgroundColor: background,
-            borderColor: borderColor,
-            color: textColor,
-          }}
+          className="absolute left-0 right-0 top-full mt-1 border rounded max-h-56 overflow-y-auto text-sm shadow-sm z-50 bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]"
         >
           {searchLoading && (
-            <div className="px-3 py-2 text-xs" style={{ color: hoverText07 }}>
+            <div className="px-3 py-2 text-xs text-[var(--theme-hover-text-07)]">
               <LoadingDots label={t("dashboardSidebar.pageAll.searching")} />
             </div>
           )}
@@ -178,16 +151,10 @@ export function SearchBar({
                 flex w-full min-w-0 items-start
                 px-3 py-2 text-left
                 transition
-                [background-color:var(--search-suggest-bg)]
-                hover:[background-color:var(--search-suggest-hover-bg)]
+                bg-[var(--theme-background)]
+                hover:bg-[var(--theme-hover-primary-06)]
+                text-[var(--theme-text-color)]
               "
-              style={
-                {
-                  color: textColor,
-                  "--search-suggest-bg": background,
-                  "--search-suggest-hover-bg": hoverPrimary06,
-                } as React.CSSProperties
-              }
             >
               {renderSuggestion(s)}
             </button>

@@ -1,4 +1,5 @@
 import type { ThemeConfig } from "@/features/home/services/homeApi";
+import { hexToRgba, getAdaptiveTextColor } from "@/utils/color";
 
 export type ThemeMode = "light" | "dark";
 
@@ -49,5 +50,30 @@ export function getThemeTokens(cfg: ThemeConfig, mode: ThemeMode) {
     districtColores,
     communesColores,
     selectionColor,
+  };
+}
+
+/**
+ * Couleurs dérivées (hover/adaptatives) calculées à partir des tokens de base.
+ * Source de vérité unique, consommée par useTheme() et par la diffusion CSS
+ * globale (ThemeContext) ne pas dupliquer ce calcul ailleurs.
+ */
+export function getDerivedThemeValues(
+  tokens: Pick<ReturnType<typeof getThemeTokens>, "textColor" | "primary" | "background">,
+  mode: ThemeMode
+) {
+  return {
+    hoverText05: hexToRgba(tokens.textColor, 0.5),
+    hoverText07: hexToRgba(tokens.textColor, 0.7),
+    hoverText30: hexToRgba(tokens.textColor, 0.30),
+    adaptiveTextColorPrimary: getAdaptiveTextColor(tokens.primary),
+    hoverPrimary04: hexToRgba(tokens.primary, 0.04),
+    hoverPrimary06: hexToRgba(tokens.primary, 0.06),
+    hoverPrimary10: hexToRgba(tokens.primary, 0.10),
+    hoverPrimary15: hexToRgba(tokens.primary, 0.15),
+    hoverPrimary30: hexToRgba(tokens.primary, 0.30),
+    hoverPrimary90: hexToRgba(tokens.primary, 0.90),
+    hoverBg08: hexToRgba(tokens.primary, 0.08),
+    cardBg: hexToRgba(tokens.background, mode === "dark" ? 0.65 : 0.78),
   };
 }

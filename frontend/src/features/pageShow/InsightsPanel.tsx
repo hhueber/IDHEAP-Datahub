@@ -1,8 +1,8 @@
 import React from "react";
-import { useTheme } from "@/theme/useTheme";
 import type { Entity, ShowInsights } from "@/features/pageShow/show_type";
 import InsightsMiniMap from "@/features/maps/miniMap/InsightsMiniMap";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/utils/UI";
 
 type Props = {
   insights?: ShowInsights | null;
@@ -13,7 +13,6 @@ type TabKey = "map" | "stats";
 
 export default function InsightsPanel({ insights, onChildShow }: Props) {
   const { t } = useTranslation();
-  const { background, borderColor, textColor, hoverPrimary04, hoverText07 } = useTheme();
 
   const hasMap = !!insights?.map;
   const hasStats = !!insights?.stats?.items?.length;
@@ -30,7 +29,7 @@ export default function InsightsPanel({ insights, onChildShow }: Props) {
 
   if (!tabs.length) {
     return (
-      <div className="text-sm" style={{ color: hoverText07 }}>
+      <div className="text-sm text-[var(--theme-hover-text-07)]">
         {t("dashboardSidebar.pageShow.insightsPanel.noInsights")}
       </div>
     );
@@ -39,33 +38,37 @@ export default function InsightsPanel({ insights, onChildShow }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
-        {tabs.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => setTab(item.key)}
-            className="px-3 py-1.5 text-sm rounded-lg border transition-colors"
-            style={{
-              borderColor,
-              backgroundColor: tab === item.key ? hoverPrimary04 : background,
-              color: textColor,
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
+        {tabs.map((item) => {
+          const active = tab === item.key;
+
+          return (
+            <Button
+              key={item.key}
+              variant="secondary"
+              size="sm"
+              onClick={() => setTab(item.key)}
+              style={
+                {
+                  ...(active && { backgroundColor: "var(--theme-hover-primary-04)" }),
+                  "--button-hover-bg": "var(--theme-hover-primary-04)",
+                } as React.CSSProperties
+              }
+            >
+              {item.label}
+            </Button>
+          );
+        })}
       </div>
 
       {tab === "map" && hasMap && insights?.map && (
         <div
-          className="rounded-xl border overflow-hidden"
-          style={{ borderColor, backgroundColor: background }}
+          className="rounded-xl border overflow-hidden border-[var(--theme-border-color)] bg-[var(--theme-background)]"
         >
-          <div className="px-4 py-3 border-b" style={{ borderColor }}>
+          <div className="px-4 py-3 border-b border-[var(--theme-border-color)]">
             <div className="text-sm font-semibold">
               {t("dashboardSidebar.pageShow.insightsPanel.map")}
             </div>
-            <div className="text-xs" style={{ color: hoverText07 }}>
+            <div className="text-xs text-[var(--theme-hover-text-07)]">
               {t("dashboardSidebar.pageShow.insightsPanel.mapContext")}
             </div>
           </div>
@@ -81,8 +84,7 @@ export default function InsightsPanel({ insights, onChildShow }: Props) {
 
       {tab === "stats" && hasStats && (
         <div
-          className="rounded-xl border p-4"
-          style={{ borderColor, backgroundColor: hoverPrimary04 }}
+          className="rounded-xl border p-4 border-[var(--theme-border-color)] bg-[var(--theme-hover-primary-04)]"
         >
           <div className="text-sm font-semibold mb-3">
             {t("dashboardSidebar.pageShow.insightsPanel.stats")}
@@ -92,16 +94,12 @@ export default function InsightsPanel({ insights, onChildShow }: Props) {
             {insights?.stats?.items?.map((item, index) => (
               <div
                 key={`${item.label_key}-${index}`}
-                className="flex items-center justify-between gap-4 rounded-lg px-3 py-2"
-                style={{
-                  backgroundColor: background,
-                  border: `1px solid ${borderColor}`,
-                }}
+                className="flex items-center justify-between gap-4 rounded-lg px-3 py-2 border bg-[var(--theme-background)] border-[var(--theme-border-color)]"
               >
-                <span className="text-sm" style={{ color: hoverText07 }}>
+                <span className="text-sm text-[var(--theme-hover-text-07)]">
                   {t(`dashboardSidebar.pageShow.insightsPanel.stat.${item.label_key}`)}
                 </span>
-                <span className="text-sm font-medium" style={{ color: textColor }}>
+                <span className="text-sm font-medium text-[var(--theme-text-color)]">
                   {typeof item.value === "boolean"
                     ? item.value
                       ? t("dashboardSidebar.pageShow.visibility.private")

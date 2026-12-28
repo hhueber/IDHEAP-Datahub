@@ -5,7 +5,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import LoadingDots from "@/utils/LoadingDots";
 import PasswordField from "@/utils/PasswordField";
-import { useTheme } from "@/theme/useTheme";
 import { Button, TextField } from "@/utils/UI";
 
 export default function Login() {
@@ -19,8 +18,6 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [errKey, setErrKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  const { background, borderColor, textColor } = useTheme();
 
   // Déjà connecté (ex: cookie valide) -> redirection immédiate
   useEffect(() => {
@@ -59,12 +56,7 @@ export default function Login() {
   };
 
   return (
-    <section className="mx-auto my-10 max-w-lg rounded-2xl shadow-xl p-8 border"
-      style={{
-        backgroundColor: background,
-        borderColor,
-        color: textColor,
-      }}>
+    <section className="mx-auto my-10 max-w-lg rounded-2xl shadow-xl p-8 border bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]">
       <h2 className="text-2xl font-bold">{t("login.title")}</h2>
       <p className="mt-2 text-sm">{t("login.subtitle")}</p>
 

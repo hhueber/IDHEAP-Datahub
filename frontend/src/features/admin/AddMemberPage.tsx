@@ -7,7 +7,6 @@ import LoadingDots from "@/utils/LoadingDots";
 import PasswordField from "@/utils/PasswordField";
 import { Button, TextField, SelectField, FormMessage } from "@/utils/UI";
 import type { Role } from "@/config/roles";
-import { useTheme } from "@/theme/useTheme";
 
 
 export default function AddMemberPage() {
@@ -30,8 +29,6 @@ export default function AddMemberPage() {
   const [submitting, setSubmitting] = useState(false);
   const [msgKey, setMsgKey] = useState<string | null>(null);
   const [errKey, setErrKey] = useState<string | null>(null);
-
-  const { textColor, background, borderColor, hoverText07 } = useTheme();
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -82,12 +79,7 @@ export default function AddMemberPage() {
   };
 
   return (
-    <section className="p-6 max-w-2xl rounded-xl"
-      style={{
-        backgroundColor: background,
-        color: textColor,
-        border: `1px solid ${borderColor}`,
-      }}>
+    <section className="p-6 max-w-2xl rounded-xl border bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]">
       <h1 className="text-2xl font-semibold mb-4">{t("admin.addMember.title")}</h1>
       <form className="space-y-4" onSubmit={onSubmit}>
         {/* Identité */}
@@ -136,7 +128,7 @@ export default function AddMemberPage() {
               onChange={onChange}
               autoComplete="new-password"
             />
-            <p className="text-xs mt-1" style={{ color: hoverText07 }}>{t("admin.addMember.passwordHelp")}</p>
+            <p className="text-xs mt-1 text-[var(--theme-hover-text-07)]">{t("admin.addMember.passwordHelp")}</p>
           </div>
           <PasswordField
             id="confirm"

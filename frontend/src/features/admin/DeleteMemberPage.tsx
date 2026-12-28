@@ -21,7 +21,7 @@ export default function DeleteMemberPage() {
   const [msgKey, setMsgKey] = useState<string | null>(null);
   const [errKey, setErrKey] = useState<string | null>(null);
 
-  const { textColor, background, primary } = useTheme();
+  const { primary } = useTheme();
 
   // Maj champs + reset messages
   const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -63,12 +63,8 @@ export default function DeleteMemberPage() {
   };
 
   return (
-    <section className="p-6 max-w-xl" 
-      style={{
-        backgroundColor: background,
-        color: textColor,
-      }}>
-      <h1 className="text-2xl font-semibold mb-4" style={{ color: textColor }}>{t("admin.deleteMember.title")}</h1>
+    <section className="p-6 max-w-xl bg-[var(--theme-background)] text-[var(--theme-text-color)]">
+      <h1 className="text-2xl font-semibold mb-4">{t("admin.deleteMember.title")}</h1>
       <form className="space-y-4" onSubmit={onSubmit}>
         {/* Identité */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

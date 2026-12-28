@@ -2,7 +2,6 @@ import React from "react";
 import Pagination from "@/utils/Pagination";
 import { Button, StatusMessage } from "@/utils/UI";
 import { apiFetch } from "@/shared/apiFetch";
-import { useTheme } from "@/theme/useTheme";
 import { useTranslation } from "react-i18next";
 import type {
   Entity,
@@ -122,14 +121,6 @@ export default function ChildrenTable({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
-  const {
-    textColor,
-    background,
-    borderColor,
-    hoverPrimary04,
-    hoverText07,
-  } = useTheme();
-
   const [page, setPage] = React.useState(1);
   const perPage = child.per_page ?? 10;
 
@@ -199,14 +190,8 @@ export default function ChildrenTable({
   const colSpan = visibleColumns.length + 1 + (hasShow ? 1 : 0);
 
   return (
-    <div
-      className="rounded-xl border overflow-hidden"
-      style={{
-        borderColor,
-        backgroundColor: background,
-      }}
-    >
-      <div className="px-4 py-3 border-b" style={{ borderColor }}>
+    <div className="rounded-xl border overflow-hidden bg-[var(--theme-background)] border-[var(--theme-border-color)]">
+      <div className="px-4 py-3 border-b border-[var(--theme-border-color)]">
         <div className="text-sm font-semibold">{child.title}</div>
       </div>
 
@@ -219,19 +204,12 @@ export default function ChildrenTable({
 
         {error && <StatusMessage tone="error">{error}</StatusMessage>}
 
-        <div
-          className="overflow-x-auto border rounded mt-3"
-          style={{ borderColor }}
-        >
+        <div className="overflow-x-auto border rounded mt-3 border-[var(--theme-border-color)]">
           <table className="min-w-max w-full text-sm border-collapse">
-            <thead style={{ backgroundColor: hoverPrimary04 }}>
+            <thead className="bg-[var(--theme-hover-primary-04)]">
               <tr>
                 <th
-                  className="border-b px-3 py-2 text-left font-medium whitespace-nowrap"
-                  style={{
-                    borderColor,
-                    color: textColor,
-                  }}
+                  className="border-b px-3 py-2 text-left font-medium whitespace-nowrap border-[var(--theme-border-color)] text-[var(--theme-text-color)]"
                 >
                   {"\u0023"} {/* Unicode pour ce symbole # */}
                 </th>
@@ -239,13 +217,9 @@ export default function ChildrenTable({
                 {visibleColumns.map((column) => (
                   <th
                     key={column.key}
-                    className={`border-b px-3 py-2 font-medium whitespace-nowrap ${getAlignClass(
+                    className={`border-b px-3 py-2 font-medium whitespace-nowrap border-[var(--theme-border-color)] text-[var(--theme-text-color)] ${getAlignClass(
                       column
                     )}`}
-                    style={{
-                      borderColor,
-                      color: textColor,
-                    }}
                   >
                     {getColumnLabel(column)}
                   </th>
@@ -253,11 +227,7 @@ export default function ChildrenTable({
 
                 {hasShow && (
                   <th
-                    className="border-b px-3 py-2 text-left font-medium whitespace-nowrap"
-                    style={{
-                      borderColor,
-                      color: textColor,
-                    }}
+                    className="border-b px-3 py-2 text-left font-medium whitespace-nowrap border-[var(--theme-border-color)] text-[var(--theme-text-color)]"
                   >
                     {t("dashboardSidebar.pageAll.actions")}
                   </th>
@@ -270,8 +240,7 @@ export default function ChildrenTable({
                 <tr>
                   <td
                     colSpan={colSpan}
-                    className="px-3 py-4 text-center"
-                    style={{ color: hoverText07 }}
+                    className="px-3 py-4 text-center text-[var(--theme-hover-text-07)]"
                   >
                     {t("dashboardSidebar.pageAll.noData")}
                   </td>
@@ -280,19 +249,10 @@ export default function ChildrenTable({
                 items.map((row, index) => (
                   <tr
                     key={row.uid ?? `${child.key}-${page}-${index}`}
-                    className="transition-colors hover:[background-color:var(--row-hover)]"
-                    style={
-                      {
-                        "--row-hover": hoverPrimary04,
-                      } as React.CSSProperties
-                    }
+                    className="transition-colors hover:[background-color:var(--theme-hover-primary-04)]"
                   >
                     <td
-                      className="border-b px-3 py-2 whitespace-nowrap text-left"
-                      style={{
-                        borderColor,
-                        color: textColor,
-                      }}
+                      className="border-b px-3 py-2 whitespace-nowrap text-left border-[var(--theme-border-color)] text-[var(--theme-text-color)]"
                     >
                       {(page - 1) * perPage + index + 1}
                     </td>
@@ -300,13 +260,9 @@ export default function ChildrenTable({
                     {visibleColumns.map((column) => (
                       <td
                         key={column.key}
-                        className={`border-b px-3 py-2 whitespace-nowrap ${getAlignClass(
+                        className={`border-b px-3 py-2 whitespace-nowrap border-[var(--theme-border-color)] text-[var(--theme-text-color)] ${getAlignClass(
                           column
                         )}`}
-                        style={{
-                          borderColor,
-                          color: textColor,
-                        }}
                       >
                         {formatChildValue(row, column, t)}
                       </td>
@@ -314,8 +270,7 @@ export default function ChildrenTable({
 
                     {hasShow && (
                       <td
-                        className="border-b px-3 py-2 whitespace-nowrap"
-                        style={{ borderColor }}
+                        className="border-b px-3 py-2 whitespace-nowrap border-[var(--theme-border-color)]"
                       >
                         <Button
                           variant="secondary"

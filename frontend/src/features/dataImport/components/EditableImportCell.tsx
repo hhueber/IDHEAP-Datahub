@@ -1,5 +1,4 @@
 import React from "react";
-import { useTheme } from "@/theme/useTheme";
 import { useTranslation } from "react-i18next";
 import { patchDataImportCell } from "@/features/dataImport/dataImportApi";
 import type { DataImportAnalyzeResponse } from "@/features/dataImport/dataImportTypes";
@@ -25,7 +24,6 @@ export const EditableImportCell = React.memo(function EditableImportCell({
   onSaved,
   onAnalysisUpdated,
 }: EditableImportCellProps) {
-  const { borderColor, background, textColor, hoverPrimary04, primary } = useTheme();
   const { t } = useTranslation();
 
   const [editing, setEditing] = React.useState(false);
@@ -65,12 +63,9 @@ export const EditableImportCell = React.memo(function EditableImportCell({
 
   return (
     <td
-      className="max-w-72 border-r border-b p-0 align-top"
-      style={{
-        borderColor,
-        backgroundColor: hasIssue ? "#fee2e2" : background,
-        color: hasIssue ? "#991b1b" : textColor,
-      }}
+      className={`max-w-72 border-r border-b p-0 align-top border-[var(--theme-border-color)] ${
+        hasIssue ? "bg-[#fee2e2] text-[#991b1b]" : "bg-[var(--theme-background)] text-[var(--theme-text-color)]"
+      }`}
       title={issueMessage ?? undefined}
     >
       {editing ? (
@@ -89,30 +84,25 @@ export const EditableImportCell = React.memo(function EditableImportCell({
                 setEditing(false);
               }
             }}
-            className="min-h-9 w-full rounded-lg border bg-transparent px-2 py-1 text-sm outline-none"
-            style={{
-              borderColor: hasIssue ? "#ef4444" : primary,
-              backgroundColor: background,
-              color: textColor,
-            }}
+            className={`min-h-9 w-full rounded-lg border px-2 py-1 text-sm outline-none bg-[var(--theme-background)] text-[var(--theme-text-color)] ${
+              hasIssue ? "border-[#ef4444]" : "border-[var(--theme-primary)]"
+            }`}
           />
         </div>
       ) : (
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="group/cell flex min-h-10 w-full min-w-44 items-center justify-between gap-2 px-3 py-2 text-left transition hover:opacity-90"
-          style={{
-            backgroundColor: hasIssue ? "#fee2e2" : "transparent",
-          }}
+          className={`group/cell flex min-h-10 w-full min-w-44 items-center justify-between gap-2 px-3 py-2 text-left transition hover:opacity-90 ${
+            hasIssue ? "bg-[#fee2e2]" : "bg-transparent"
+          }`}
         >
           <span className="truncate">
             {value || <span className="opacity-40">{"\u2014"}</span>} {/* Unicode pour ce symbole - */}
           </span>
 
           <span
-            className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] opacity-0 transition-opacity group-hover/cell:opacity-70"
-            style={{ borderColor, backgroundColor: hoverPrimary04 }}
+            className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] opacity-0 transition-opacity group-hover/cell:opacity-70 border-[var(--theme-border-color)] bg-[var(--theme-hover-primary-04)]"
           >
             {t("dataImport.edit")}
           </span>

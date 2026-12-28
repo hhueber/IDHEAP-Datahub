@@ -1,6 +1,5 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/theme/useTheme";
 import { Button } from "@/utils/UI";
 import { patchDataImportColumn, patchDataImportColumnTransform } from "@/features/dataImport/dataImportApi";
 import type { ColumnTransformAction, DataImportAnalyzeResponse, DataImportPreviewResponse, DetectedType, ImportSection } from "@/features/dataImport/dataImportTypes";
@@ -48,7 +47,6 @@ export function DataImportPreviewTable({
   onAnalysisUpdated,
 }: DataImportPreviewTableProps) {
   const { t } = useTranslation();
-  const { textColor, background, borderColor, hoverPrimary04, primary } = useTheme();
 
   const totalPages = Math.max(1, Math.ceil(data.total_rows / perPage));
 
@@ -104,18 +102,11 @@ export function DataImportPreviewTable({
   };
 
   return (
-    <section
-      className="overflow-hidden rounded-3xl border"
-      style={{ backgroundColor: background, borderColor, color: textColor }}
-    >
-      <div
-        className="flex flex-col gap-4 border-b p-4 lg:flex-row lg:items-center lg:justify-between"
-        style={{ borderColor }}
-      >
+    <section className="overflow-hidden rounded-3xl border bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]">
+      <div className="flex flex-col gap-4 border-b p-4 lg:flex-row lg:items-center lg:justify-between border-[var(--theme-border-color)]">
         <div>
           <div
-            className="mb-2 inline-flex rounded-full border px-3 py-1 text-xs font-medium"
-            style={{ borderColor, backgroundColor: hoverPrimary04, color: primary }}
+            className="mb-2 inline-flex rounded-full border px-3 py-1 text-xs font-medium border-[var(--theme-border-color)] bg-[var(--theme-hover-primary-04)] text-[var(--theme-primary)]"
           >
             {t(`dataImport.sections.${data.section}`)}
           </div>
@@ -140,14 +131,13 @@ export function DataImportPreviewTable({
             type="button"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            style={{ backgroundColor: hoverPrimary04 }}
+            className="bg-[var(--theme-hover-primary-04)]"
           >
             {t("common.previous")}
           </Button>
 
           <div
-            className="rounded-xl border px-3 py-2 text-sm"
-            style={{ borderColor }}
+            className="rounded-xl border px-3 py-2 text-sm border-[var(--theme-border-color)]"
           >
             {page} / {totalPages}
           </div>
@@ -160,7 +150,7 @@ export function DataImportPreviewTable({
             type="button"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            style={{ backgroundColor: hoverPrimary04 }}
+            className="bg-[var(--theme-hover-primary-04)]"
           >
             {t("common.next")}
           </Button>
@@ -172,8 +162,7 @@ export function DataImportPreviewTable({
           <thead>
             <tr>
               <th
-                className="sticky left-0 top-0 z-30 w-16 border-b border-r px-3 py-3 text-left"
-                style={{ backgroundColor: background, borderColor }}
+                className="sticky left-0 top-0 z-30 w-16 border-b border-r px-3 py-3 text-left bg-[var(--theme-background)] border-[var(--theme-border-color)]"
               >
                 {"\u0023"} {/* Signe Unicode pour ce symbole # */}
               </th>
@@ -181,8 +170,7 @@ export function DataImportPreviewTable({
               {data.columns.map((column) => (
                 <th
                   key={column.index}
-                  className="sticky top-0 z-20 min-w-56 border-b border-r p-3 text-left align-top"
-                  style={{ backgroundColor: background, borderColor }}
+                  className="sticky top-0 z-20 min-w-56 border-b border-r p-3 text-left align-top bg-[var(--theme-background)] border-[var(--theme-border-color)]"
                 >
                   <div className="flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2">
@@ -212,8 +200,7 @@ export function DataImportPreviewTable({
                             event.target.value as ImportSection
                           )
                         }
-                        className="rounded-xl border px-2 py-2 text-xs outline-none"
-                        style={{ backgroundColor: background, color: textColor, borderColor }}
+                        className="rounded-xl border px-2 py-2 text-xs outline-none bg-[var(--theme-background)] text-[var(--theme-text-color)] border-[var(--theme-border-color)]"
                       >
                         {SECTION_OPTIONS.map((section) => (
                           <option key={section} value={section}>
@@ -230,8 +217,7 @@ export function DataImportPreviewTable({
                             event.target.value as DetectedType
                           )
                         }
-                        className="rounded-xl border px-2 py-2 text-xs outline-none"
-                        style={{ backgroundColor: background, color: textColor, borderColor }}
+                        className="rounded-xl border px-2 py-2 text-xs outline-none bg-[var(--theme-background)] text-[var(--theme-text-color)] border-[var(--theme-border-color)]"
                       >
                         {TYPE_OPTIONS.map((type) => (
                           <option key={type} value={type}>
@@ -249,8 +235,7 @@ export function DataImportPreviewTable({
                           void handleColumnTransform(column.index, action);
                           event.target.value = "";
                         }}
-                        className="rounded-xl border px-2 py-2 text-xs outline-none"
-                        style={{ backgroundColor: background, color: textColor, borderColor }}
+                        className="rounded-xl border px-2 py-2 text-xs outline-none bg-[var(--theme-background)] text-[var(--theme-text-color)] border-[var(--theme-border-color)]"
                       >
                         <option value="">
                           {t("dataImport.columnActions.title")}
@@ -285,8 +270,7 @@ export function DataImportPreviewTable({
             {data.rows.map((row) => (
               <tr key={row.row_index}>
                 <td
-                  className="sticky left-0 z-10 border-r border-b px-3 py-2 text-xs font-medium"
-                  style={{ backgroundColor: hoverPrimary04, borderColor }}
+                  className="sticky left-0 z-10 border-r border-b px-3 py-2 text-xs font-medium bg-[var(--theme-hover-primary-04)] border-[var(--theme-border-color)]"
                 >
                   {row.row_index + 1}
                 </td>

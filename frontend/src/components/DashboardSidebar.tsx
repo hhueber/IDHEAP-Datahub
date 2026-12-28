@@ -4,7 +4,6 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import type { Role } from "@/config/roles";
-import { useTheme } from "@/theme/useTheme";
 
 type MenuItem = {
   key: string;
@@ -24,7 +23,6 @@ const isPathActive = (path: string, current: string) =>
   current === path || current.startsWith(path + "/");
 
 function ItemLink({ to, children }: { to: string; children: React.ReactNode }) {
-  const { primary, textColor, adaptiveTextColorPrimary, hoverPrimary06 } = useTheme();
   return (
     <NavLink
       to={to}
@@ -33,17 +31,9 @@ function ItemLink({ to, children }: { to: string; children: React.ReactNode }) {
         [
           "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition",
           isActive
-            ? "[background-color:var(--sidebar-link-active-bg)] [color:var(--sidebar-link-active-text)]"
-            : "[color:var(--sidebar-link-text)] hover:[background-color:var(--sidebar-link-hover-bg)]",
+            ? "bg-[var(--theme-primary)] text-[var(--theme-adaptive-text-color-primary)]"
+            : "text-[var(--theme-text-color)] hover:bg-[var(--theme-hover-primary-06)]",
         ].join(" ")
-      }
-      style={
-        {
-          "--sidebar-link-active-bg": primary,
-          "--sidebar-link-hover-bg": hoverPrimary06,
-          "--sidebar-link-text": textColor,
-          "--sidebar-link-active-text": adaptiveTextColorPrimary,
-        } as React.CSSProperties
       }
     >
       {children}
@@ -69,8 +59,6 @@ function TreeItem({
 }) {
   const { t } = useTranslation();
   if (!canSee(userRole, item)) return null;
-
-  const { primary, textColor, adaptiveTextColorPrimary, hoverPrimary06 } = useTheme();
 
   const label = item.labelKey ? t(item.labelKey) : (item.label ?? "");
   const hasChildren = !!item.children?.some((c) => canSee(userRole, c));
@@ -103,18 +91,10 @@ function TreeItem({
         className={[
           "w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold transition",
           active
-            ? "[background-color:var(--sidebar-section-active-bg)] [color:var(--sidebar-section-active-text)]"
-            : "[color:var(--sidebar-section-text)] hover:[background-color:var(--sidebar-section-hover-bg)]",
+            ? "bg-[var(--theme-primary)] text-[var(--theme-adaptive-text-color-primary)]"
+            : "text-[var(--theme-text-color)] hover:bg-[var(--theme-hover-primary-06)]",
         ].join(" ")}
-        style={
-          {
-            paddingLeft: padding,
-            "--sidebar-section-active-bg": primary,
-            "--sidebar-section-hover-bg": hoverPrimary06,
-            "--sidebar-section-text": textColor,
-            "--sidebar-section-active-text": adaptiveTextColorPrimary,
-          } as React.CSSProperties
-        }
+        style={{ paddingLeft: padding }}
         aria-expanded={isOpen(item.key)}
         aria-label={t("dashboardSidebar.toggleSection", { section: label })}
       >
@@ -148,8 +128,6 @@ export default function DashboardSidebar() {
   const { user, logout } = useAuth();
   const userRole = (user?.role as Role) || undefined;
   const location = useLocation();
-
-  const { primary, background, borderColor, textColor, adaptiveTextColorPrimary, hoverText05, hoverText07 } = useTheme();
 
   // 5 sections top-level (Dashboard en premier)
   // définition du menu (contrôlé par rôle)
@@ -300,7 +278,7 @@ export default function DashboardSidebar() {
   const roleLabel = /roles\./.test(roleKey) ? ( (roleKey && roleKey !== "roles.") ? ( ( ( (t as any)(roleKey) !== roleKey ) ? t(roleKey) : (user?.role || "") ) ) : "" ) : "";
 
   return (
-    <aside className="fixed left-0 top-16 w-64 border-r" style={{ backgroundColor: background, borderColor: borderColor, color: textColor }}>
+    <aside className="fixed left-0 top-16 w-64 border-r bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)]">
 
       {/* contenu + menu */}
       <div className="h-[calc(100vh-4rem)] flex flex-col">

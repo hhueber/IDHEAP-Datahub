@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { statsApi } from "@/features/home/services/statsApi";
 import { useTranslation } from "react-i18next";
 import LoadingDots from "@/utils/LoadingDots";
+import { CloseButton } from "@/utils/UI";
 import { useTheme } from "@/theme/useTheme";
 
 function DistributionChart({
@@ -391,17 +392,14 @@ export default function BottomStatsPanel({
           </div>
         </div>
 
-        <button
+        <CloseButton
           onClick={onClose}
-          className="text-xl transition-colors"
-          style={{
-            color: hoverText07,
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = textColor)}
-          onMouseLeave={(e) => (e.currentTarget.style.color = hoverText07)}
+          color={hoverText07}
+          hoverColor={textColor}
+          className="text-xl"
         >
           {"\u2715"} {/* Unicode croix */}
-        </button>
+        </CloseButton>
       </div>
 
       {loading && (

@@ -1,6 +1,5 @@
 import type React from "react";
 import { useMemo, useState } from "react";
-import { useTheme } from "@/theme/useTheme";
 import type {
   DragQuestionPayload,
   QuestionOriginScope,
@@ -42,17 +41,11 @@ export default function DraggableQuestionCard({
   onRemove,
   onQuickSavedToggle,
 }: Props) {
-  const {
-    textColor,
-    background,
-    borderColor,
-    hoverPrimary06,
-    hoverPrimary04,
-    hoverText07,
-  } = useTheme();
-
   const { t } = useTranslation();
   const [dragging, setDragging] = useState<boolean>(false);
+
+  const miniActionClass =
+    "rounded-lg border px-2 py-1 text-[11px] transition-all duration-150 hover:scale-105 hover:shadow-sm active:scale-95 border-[var(--theme-border-color)] text-[var(--theme-text-color)] hover:bg-[var(--theme-hover-primary-04)]";
 
   const payload: DragQuestionPayload = useMemo(
     () => ({
@@ -82,27 +75,20 @@ export default function DraggableQuestionCard({
       draggable
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      onMouseEnter={(e) => {
-        if (!selected) {
-          e.currentTarget.style.backgroundColor = hoverPrimary06;
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!selected) {
-          e.currentTarget.style.backgroundColor = background;
-        }
-      }}
       className={`
         group w-full rounded-xl border shadow-sm
         transition-all duration-150
-        hover:shadow-md hover:-translate-y-[1px]
+        hover:shadow-md hover:-translate-y-[1px] hover:bg-[var(--theme-hover-primary-06)]
+        text-[var(--theme-text-color)]
+        ${
+          selected
+            ? "bg-[var(--theme-hover-primary-06)] border-[var(--theme-hover-primary-06)]"
+            : "bg-[var(--theme-background)] border-[var(--theme-border-color)]"
+        }
         ${dragging ? "opacity-60 scale-[0.99]" : "opacity-100"}
         ${compact ? "p-2" : "p-3"}
       `}
       style={{
-        backgroundColor: selected ? hoverPrimary06 : background,
-        borderColor: selected ? hoverPrimary06 : borderColor,
-        color: textColor,
         boxShadow: selected ? "0 0 0 2px rgba(0,0,0,0.06)" : undefined,
       }}
     >
@@ -119,13 +105,11 @@ export default function DraggableQuestionCard({
               </div>
 
               <div
-                className={`mt-1 flex flex-wrap gap-1 ${compact ? "text-[10px]" : "text-[11px]"}`}
-                style={{ color: hoverText07 }}
+                className={`mt-1 flex flex-wrap gap-1 text-[var(--theme-hover-text-07)] ${compact ? "text-[10px]" : "text-[11px]"}`}
               >
                 {isSaved && (
                   <span
-                    className="rounded-full px-2 py-0.5 border"
-                    style={{ borderColor, backgroundColor: hoverPrimary04 }}
+                    className="rounded-full px-2 py-0.5 border border-[var(--theme-border-color)] bg-[var(--theme-hover-primary-04)]"
                   >
                     {t("home.question_card.saved")}
                   </span>
@@ -134,12 +118,7 @@ export default function DraggableQuestionCard({
             </div>
 
             <div
-              className="shrink-0 rounded-lg px-2 py-1 border text-[11px] opacity-0 group-hover:opacity-100 transition-opacity"
-              style={{
-                borderColor,
-                backgroundColor: hoverPrimary04,
-                color: textColor,
-              }}
+              className="shrink-0 rounded-lg px-2 py-1 border text-[11px] opacity-0 group-hover:opacity-100 transition-opacity border-[var(--theme-border-color)] bg-[var(--theme-hover-primary-04)] text-[var(--theme-text-color)]"
               aria-hidden="true"
             >
               {t("home.question_card.drag")}
@@ -152,21 +131,8 @@ export default function DraggableQuestionCard({
             <button
               type="button"
               onClick={onQuickSavedToggle}
-              className="rounded-lg border px-2 py-1 text-[11px] transition-all duration-150 hover:scale-105 hover:shadow-sm active:scale-95"
-              style={{
-                borderColor,
-                backgroundColor: isSaved ? hoverPrimary04 : background,
-                color: textColor,
-              }}
+              className={`${miniActionClass} ${isSaved ? "bg-[var(--theme-hover-primary-04)]" : "bg-[var(--theme-background)]"}`}
               title={isSaved ? t("home.question_card.removeSaved") : t("home.question_card.addSaved")}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = hoverPrimary04;
-                }}
-                onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = isSaved
-                    ? hoverPrimary04
-                    : background;
-                }}
             >
               {"\u2605"} {/* Unicode star symbol */}
             </button>
@@ -176,18 +142,7 @@ export default function DraggableQuestionCard({
             <button
               type="button"
               onClick={onRemove}
-              className="rounded-lg border px-2 py-1 text-[11px] transition-all duration-150 hover:scale-105 hover:shadow-sm active:scale-95"
-              style={{
-                borderColor,
-                backgroundColor: background,
-                color: textColor,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = hoverPrimary04;
-              }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = background;
-              }}
+              className={`${miniActionClass} bg-[var(--theme-background)]`}
               title={t("home.question_card.remove")}
             >
               {"\u2715"} {/* croix */}

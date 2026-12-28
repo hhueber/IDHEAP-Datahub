@@ -1,6 +1,4 @@
-import React from "react";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/theme/useTheme";
 
 type Props = {
   page: number;
@@ -14,8 +12,6 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
   if (totalPages <= 1) {
     return <div className="mt-4 mb-8" />;
   }
-
-  const { primary, background, borderColor, textColor, adaptiveTextColorPrimary, hoverPrimary06, hoverText07 } = useTheme();
 
   // --- logique pour la version "desktop" (>= sm) ---
   const delta = 3; // nb de pages de chaque côté sur grand écran
@@ -66,44 +62,18 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
           type="button"
           onClick={handlePrev}
           disabled={!canPrev}
-          className={`
-            min-w-[2.5rem] h-9 flex items-center justify-center rounded border text-sm
-            disabled:opacity-40
-            transition
-            hover:[background-color:var(--pager-hover-bg)]
-          `}
-          style={
-            {
-              backgroundColor: background,
-              borderColor,
-              color: textColor,
-              "--pager-hover-bg": hoverPrimary06,
-            } as React.CSSProperties
-          }
+          className="min-w-[2.5rem] h-9 flex items-center justify-center rounded border text-sm disabled:opacity-40 transition bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)] hover:bg-[var(--theme-hover-primary-06)]"
         >
           {"\u00AB"}
         </button>
-        <span className="text-sm" style={{ color: textColor }}>
+        <span className="text-sm text-[var(--theme-text-color)]">
           {t("pagination.page")} <span className="font-semibold">{page}</span> / {totalPages}
         </span>
         <button
           type="button"
           onClick={handleNext}
           disabled={!canNext}
-          className={`
-            min-w-[2.5rem] h-9 flex items-center justify-center rounded border text-sm
-            disabled:opacity-40
-            transition
-            hover:[background-color:var(--pager-hover-bg)]
-          `}
-          style={
-            {
-              backgroundColor: background,
-              borderColor,
-              color: textColor,
-              "--pager-hover-bg": hoverPrimary06,
-            } as React.CSSProperties
-          }
+          className="min-w-[2.5rem] h-9 flex items-center justify-center rounded border text-sm disabled:opacity-40 transition bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)] hover:bg-[var(--theme-hover-primary-06)]"
         >
           {"\u00BB"}
         </button>
@@ -115,19 +85,7 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
           type="button"
           onClick={handlePrev}
           disabled={!canPrev}
-          className={`
-            px-3 py-1 text-sm border rounded disabled:opacity-40
-            transition
-            hover:[background-color:var(--pager-hover-bg)]
-          `}
-          style={
-            {
-              backgroundColor: background,
-              borderColor,
-              color: textColor,
-              "--pager-hover-bg": hoverPrimary06,
-            } as React.CSSProperties
-          }
+          className="px-3 py-1 text-sm border rounded disabled:opacity-40 transition bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)] hover:bg-[var(--theme-hover-primary-06)]"
         >
           {"\u00AB"}
         </button>
@@ -136,8 +94,7 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
           p === "..." ? (
             <span
               key={`dots-${i}`}
-              className="px-2 py-1 text-sm select-none"
-              style={{ color: hoverText07 }}
+              className="px-2 py-1 text-sm select-none text-[var(--theme-hover-text-07)]"
             >
               ...
             </span>
@@ -148,22 +105,12 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
               onClick={() => onChange(p)}
               className={`
                 min-w-[2.25rem] px-2 py-1 text-sm border rounded
-                ${p === page ? "font-semibold" : "hover:[background-color:var(--pager-hover-bg)]"}
+                ${
+                  p === page
+                    ? "font-semibold bg-[var(--theme-primary)] border-[var(--theme-primary)] text-[var(--theme-adaptive-text-color-primary)]"
+                    : "bg-[var(--theme-background)] border-[var(--theme-border-color)] text-[var(--theme-text-color)] hover:bg-[var(--theme-hover-primary-06)]"
+                }
               `}
-              style={
-                p === page
-                  ? ({
-                      backgroundColor: primary,
-                      borderColor: primary,
-                      color: adaptiveTextColorPrimary,
-                    } as React.CSSProperties)
-                  : ({
-                      backgroundColor: background,
-                      borderColor,
-                      color: textColor,
-                      "--pager-hover-bg": hoverPrimary06,
-                    } as React.CSSProperties)
-              }
             >
               {p}
             </button>
