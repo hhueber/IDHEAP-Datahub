@@ -1,18 +1,8 @@
-export type DataImportWorkflowStep =
-    "metadata" | "municipalities" | "questions" | "responses";
+import type { DataImportStep } from "@/features/dataImport/dataImportTypes";
 
-export const DATA_IMPORT_WORKFLOW_STEPS: DataImportWorkflowStep[] = [
+export const DATA_IMPORT_WORKFLOW_STEPS: DataImportStep[] = [
     "metadata",
     "municipalities",
     "questions",
     "responses",
 ];
-
-export type DataImportResponseLabel = {
-    ignored: boolean;
-};
-
-export type DataImportResponseLabels = Record<
-    number,
-    Record<string, DataImportResponseLabel>
->;

@@ -1,24 +1,31 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/useTheme";
-import type { ImportColumnSummary } from "@/features/dataImport/dataImportTypes";
+import type {
+    ImportColumnSummary,
+    MappingIssue,
+} from "@/features/dataImport/dataImportTypes";
 import { DataImportStepFooter } from "@/features/dataImport/components/DataImportStepFooter";
 
 type MunicipalityKeyType = "ofs" | "name";
 
 type DataImportMunicipalitiesStepProps = {
     columns: ImportColumnSummary[];
-    selectedColumns: number[];
+    selectedColumn: number | null;
     validated: boolean;
-    onSelectedColumnsChange: (columns: number[]) => void;
+    saving: boolean;
+    errors: MappingIssue[];
+    onSelectedColumnChange: (column: number | null) => void;
     onValidate: () => void;
 };
 
 export function DataImportMunicipalitiesStep({
     columns,
-    selectedColumns,
+    selectedColumn,
     validated,
-    onSelectedColumnsChange,
+    saving,
+    errors,
+    onSelectedColumnChange,
     onValidate,
 }: DataImportMunicipalitiesStepProps) {
     const { t } = useTranslation();
@@ -46,14 +53,9 @@ export function DataImportMunicipalitiesStep({
     }, [columns, search]);
 
     const toggleColumn = (columnIndex: number) => {
-        if (selectedColumns.includes(columnIndex)) {
-            onSelectedColumnsChange(
-                selectedColumns.filter((index) => index !== columnIndex),
-            );
-            return;
-        }
-
-        onSelectedColumnsChange([...selectedColumns, columnIndex]);
+        onSelectedColumnChange(
+            columnIndex === selectedColumn ? null : columnIndex,
+        );
     };
 
     return (
@@ -132,9 +134,7 @@ export function DataImportMunicipalitiesStep({
                 ) : (
                     <div className="grid max-h-[32rem] gap-3 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
                         {filteredColumns.map((column) => {
-                            const selected = selectedColumns.includes(
-                                column.index,
-                            );
+                            const selected = column.index === selectedColumn;
                             const samples = (column.sample_values ?? []).slice(
                                 0,
                                 4,
@@ -227,15 +227,16 @@ export function DataImportMunicipalitiesStep({
 
             <DataImportStepFooter
                 summary={t("dataImport.municipalities.selected", {
-                    count: selectedColumns.length,
+                    count: selectedColumn === null ? 0 : 1,
                 })}
                 warning={
-                    selectedColumns.length === 0
+                    selectedColumn === null
                         ? t("dataImport.municipalities.noneSelected")
                         : null
                 }
                 validated={validated}
-                disabled={selectedColumns.length === 0}
+                errors={errors}
+                disabled={saving || selectedColumn === null}
                 onValidate={onValidate}
             />
         </section>

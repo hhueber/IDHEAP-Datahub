@@ -19,15 +19,14 @@ import type {
     DataImportJobSummary,
     DataImportPreviewFilters,
     DataImportPreviewResponse,
+    DataImportStep,
     ImportIssueGroup,
     ImportSection,
-    RoleType,
+    MappingStep,
 } from "@/features/dataImport/dataImportTypes";
-import {
-    DATA_IMPORT_WORKFLOW_STEPS,
-    type DataImportResponseLabels,
-    type DataImportWorkflowStep,
-} from "@/features/dataImport/dataImportWorkflowTypes";
+import { getResponseColumns } from "@/features/dataImport/dataImportMapping";
+import { useDataImportMapping } from "@/features/dataImport/useDataImportMapping";
+import { DATA_IMPORT_WORKFLOW_STEPS } from "@/features/dataImport/dataImportWorkflowTypes";
 import { DataImportJobsPanel } from "@/features/dataImport/components/DataImportJobsPanel";
 import { DataImportWorkflowHeader } from "@/features/dataImport/components/DataImportWorkflowHeader";
 import { DataImportStepTabs } from "@/features/dataImport/components/DataImportStepTabs";
@@ -68,19 +67,7 @@ export default function DataImportPage() {
     >(null);
 
     const [activeStep, setActiveStep] =
-        React.useState<DataImportWorkflowStep>("metadata");
-    const [validatedSteps, setValidatedSteps] = React.useState<
-        DataImportWorkflowStep[]
-    >([]);
-    const [municipalityColumns, setMunicipalityColumns] = React.useState<
-        number[]
-    >([]);
-    const [questionRoles, setQuestionRoles] = React.useState<
-        Record<number, RoleType>
-    >({});
-    const [responseLabels, setResponseLabels] =
-        React.useState<DataImportResponseLabels>({});
-    const [ignoredColumns, setIgnoredColumns] = React.useState<number[]>([]);
+        React.useState<DataImportStep>("metadata");
 
     const [selectedSection, setSelectedSection] =
         React.useState<ImportSection>("responses");
@@ -89,6 +76,9 @@ export default function DataImportPage() {
 
     const [loadingStep, setLoadingStep] = React.useState<LoadingStep>("idle");
     const [error, setError] = React.useState<string | null>(null);
+
+    const mapping = useDataImportMapping(setError);
+    const { draft, validatedSteps } = mapping;
 
     const [showAddFilesModal, setShowAddFilesModal] = React.useState(false);
 
@@ -100,33 +90,18 @@ export default function DataImportPage() {
     const perPage = 50;
     const loading = loadingStep !== "idle";
 
-    const questionColumns = React.useMemo(() => {
-        if (!analysis) return [];
+    const questionColumns = React.useMemo(
+        () =>
+            (analysis?.columns_summary ?? []).filter(
+                (column) => column.index !== draft.municipalityColumn,
+            ),
+        [analysis, draft.municipalityColumn],
+    );
 
-        return analysis.columns_summary.filter(
-            (column) =>
-                !ignoredColumns.includes(column.index) &&
-                !municipalityColumns.includes(column.index),
-        );
-    }, [analysis, municipalityColumns, ignoredColumns]);
-
-    const responseColumns = React.useMemo(() => {
-        if (!analysis) return [];
-
-        return analysis.columns_summary.filter(
-            (column) =>
-                !municipalityColumns.includes(column.index) &&
-                !(column.index in questionRoles),
-        );
-    }, [analysis, municipalityColumns, questionRoles]);
-
-    const codeColumns = React.useMemo(() => {
-        if (!analysis) return [];
-
-        return analysis.columns_summary.filter(
-            (column) => questionRoles[column.index] === "code",
-        );
-    }, [analysis, questionRoles]);
+    const responseColumns = React.useMemo(
+        () => getResponseColumns(draft, analysis?.columns_summary ?? []),
+        [analysis, draft],
+    );
 
     const currentJob = React.useMemo(() => {
         if (!importId) return null;
@@ -201,60 +176,7 @@ export default function DataImportPage() {
         );
     };
 
-    const resetPipeline = (
-        nextAnalysis: DataImportAnalyzeResponse["data"] | null,
-    ) => {
-        setValidatedSteps([]);
-        setResponseLabels({});
-
-        if (!nextAnalysis) {
-            setMunicipalityColumns([]);
-            setQuestionRoles({});
-            setIgnoredColumns([]);
-            return;
-        }
-
-        setIgnoredColumns(
-            nextAnalysis.columns_summary
-                .filter(
-                    (column) =>
-                        column.section === "ignored" ||
-                        column.section === "metadata",
-                )
-                .map((column) => column.index),
-        );
-
-        setMunicipalityColumns(
-            nextAnalysis.columns_summary
-                .filter((column) => column.section === "municipalities")
-                .map((column) => column.index),
-        );
-        setQuestionRoles(
-            Object.fromEntries(
-                nextAnalysis.columns_summary
-                    .filter((column) => column.section === "questions")
-                    .map((column) => [column.index, "unchosed" as RoleType]),
-            ),
-        );
-    };
-
-    const invalidateFrom = (step: DataImportWorkflowStep) => {
-        const stepIndex = DATA_IMPORT_WORKFLOW_STEPS.indexOf(step);
-
-        setValidatedSteps((steps) =>
-            steps.filter(
-                (validatedStep) =>
-                    DATA_IMPORT_WORKFLOW_STEPS.indexOf(validatedStep) <
-                    stepIndex,
-            ),
-        );
-    };
-
-    const handleStepValidated = (step: DataImportWorkflowStep) => {
-        setValidatedSteps((steps) =>
-            steps.includes(step) ? steps : [...steps, step],
-        );
-
+    const goToNextStep = (step: DataImportStep) => {
         const nextStep =
             DATA_IMPORT_WORKFLOW_STEPS[
                 DATA_IMPORT_WORKFLOW_STEPS.indexOf(step) + 1
@@ -265,31 +187,30 @@ export default function DataImportPage() {
         }
     };
 
-    const handleMunicipalityColumnsChange = (columns: number[]) => {
-        setMunicipalityColumns(columns);
-        setQuestionRoles((roles) =>
-            Object.fromEntries(
-                Object.entries(roles).filter(
-                    ([columnIndex]) => !columns.includes(Number(columnIndex)),
-                ),
-            ),
-        );
-        invalidateFrom("municipalities");
+    const handleMetadataValidated = async () => {
+        try {
+            await mapping.refresh();
+            goToNextStep("metadata");
+        } catch (err: any) {
+            console.error(err);
+            setError(err?.message || t("common.error"));
+        }
     };
 
-    const handleQuestionRolesChange = (roles: Record<number, RoleType>) => {
-        setQuestionRoles(roles);
-        invalidateFrom("questions");
+    const handleValidateStep = async (step: MappingStep) => {
+        if (await mapping.validateStep(step)) {
+            goToNextStep(step);
+        }
     };
 
-    const handleResponseLabelsChange = (labels: DataImportResponseLabels) => {
-        setResponseLabels(labels);
-        invalidateFrom("responses");
-    };
+    const handleMunicipalityColumnChange = (column: number | null) => {
+        const questionRoles = { ...draft.questionRoles };
+        if (column !== null) delete questionRoles[column];
 
-    const handleIgnoredColumnsChange = (columns: number[]) => {
-        setIgnoredColumns(columns);
-        invalidateFrom("responses");
+        mapping.updateStep("municipalities", {
+            municipalityColumn: column,
+            questionRoles: questionRoles,
+        });
     };
 
     const openImport = async (
@@ -299,6 +220,7 @@ export default function DataImportPage() {
         setLoadingStep("analyze");
         setError(null);
         setImportId(nextImportId);
+        mapping.reset();
         setAnalysis(null);
         setPreview(null);
         setValidationSubmitted(false);
@@ -323,13 +245,21 @@ export default function DataImportPage() {
             const nextAnalysis = json.data;
             const firstSection = getDefaultSection(nextAnalysis);
 
+            const validated = await mapping.load(
+                nextImportId,
+                nextAnalysis.columns_summary,
+            );
+
             setAnalysis(nextAnalysis);
-            resetPipeline(nextAnalysis);
             setSelectedSection(firstSection);
             setPage(1);
             setIssuesOnly(false);
             setPreviewFilters(DEFAULT_PREVIEW_FILTERS);
-            setActiveStep("metadata");
+            setActiveStep(
+                DATA_IMPORT_WORKFLOW_STEPS.find(
+                    (step) => !validated.includes(step),
+                ) ?? "responses",
+            );
             setShowDropzone(false);
             setShowJobs(false);
 
@@ -443,6 +373,7 @@ export default function DataImportPage() {
             }
 
             if (importId === jobToDelete.import_id) {
+                mapping.cancelPendingSave();
                 resetCurrentImportView();
             }
 
@@ -466,6 +397,7 @@ export default function DataImportPage() {
     }) => {
         setLoadingStep("upload");
         setError(null);
+        mapping.reset();
         setAnalysis(null);
         setPreview(null);
         setValidationSubmitted(false);
@@ -491,8 +423,9 @@ export default function DataImportPage() {
             const nextAnalysis = analysisJson.data;
             const firstSection = getDefaultSection(nextAnalysis);
 
+            await mapping.load(nextImportId, nextAnalysis.columns_summary);
+
             setAnalysis(nextAnalysis);
-            resetPipeline(nextAnalysis);
             setSelectedSection(firstSection);
             setPage(1);
             setIssuesOnly(false);
@@ -542,8 +475,9 @@ export default function DataImportPage() {
             const nextAnalysis = analysisJson.data;
             const firstSection = getDefaultSection(nextAnalysis);
 
+            await mapping.load(importId, nextAnalysis.columns_summary);
+
             setAnalysis(nextAnalysis);
-            resetPipeline(nextAnalysis);
             setSelectedSection(firstSection);
             setPage(1);
             setIssuesOnly(false);
@@ -708,7 +642,7 @@ export default function DataImportPage() {
         setImportId(null);
         setAnalysis(null);
         setPreview(null);
-        resetPipeline(null);
+        mapping.reset();
         setActiveStep("metadata");
         setSelectedSection("responses");
         setPage(1);
@@ -812,7 +746,7 @@ export default function DataImportPage() {
                 />
             )}
 
-            {analysis && importId && (
+            {analysis && importId && mapping.state && (
                 <>
                     <DataImportStepTabs
                         activeStep={activeStep}
@@ -829,16 +763,23 @@ export default function DataImportPage() {
                             </div>
                             <p className="mt-1 text-xs">
                                 {t("dataImport.workflow.done.description", {
-                                    municipalities: municipalityColumns.length,
-                                    questions:
-                                        Object.keys(questionRoles).length,
+                                    municipalities:
+                                        draft.municipalityColumn === null
+                                            ? 0
+                                            : 1,
+                                    questions: Object.keys(draft.questionRoles)
+                                        .length,
                                     responses: responseColumns.filter(
                                         (column) =>
-                                            !ignoredColumns.includes(
+                                            !draft.ignoredColumns.includes(
                                                 column.index,
                                             ),
                                     ).length,
-                                    ignored: ignoredColumns.length,
+                                    ignored: responseColumns.filter((column) =>
+                                        draft.ignoredColumns.includes(
+                                            column.index,
+                                        ),
+                                    ).length,
                                 })}
                             </p>
                         </div>
@@ -847,22 +788,24 @@ export default function DataImportPage() {
                     {activeStep === "metadata" && (
                         <DataImportMetadataStep
                             importId={importId}
-                            onValidated={() => handleStepValidated("metadata")}
+                            onValidated={() => void handleMetadataValidated()}
                         />
                     )}
 
                     {activeStep === "municipalities" && (
                         <DataImportMunicipalitiesStep
                             columns={analysis.columns_summary}
-                            selectedColumns={municipalityColumns}
+                            selectedColumn={draft.municipalityColumn}
                             validated={validatedSteps.includes(
                                 "municipalities",
                             )}
-                            onSelectedColumnsChange={
-                                handleMunicipalityColumnsChange
+                            saving={mapping.saving}
+                            errors={mapping.getErrors("municipalities")}
+                            onSelectedColumnChange={
+                                handleMunicipalityColumnChange
                             }
                             onValidate={() =>
-                                handleStepValidated("municipalities")
+                                void handleValidateStep("municipalities")
                             }
                         />
                     )}
@@ -870,24 +813,52 @@ export default function DataImportPage() {
                     {activeStep === "questions" && (
                         <DataImportQuestionsStep
                             columns={questionColumns}
-                            questionRoles={questionRoles}
+                            questionRoles={draft.questionRoles}
                             validated={validatedSteps.includes("questions")}
-                            onQuestionRolesChange={handleQuestionRolesChange}
-                            onValidate={() => handleStepValidated("questions")}
+                            saving={mapping.saving}
+                            errors={mapping.getErrors("questions")}
+                            warnings={mapping.getWarnings("questions")}
+                            onQuestionRolesChange={(questionRoles) =>
+                                mapping.updateStep("questions", {
+                                    questionRoles,
+                                })
+                            }
+                            onValidate={() =>
+                                void handleValidateStep("questions")
+                            }
                         />
                     )}
 
                     {activeStep === "responses" && (
                         <DataImportResponsesStep
-                            importId={importId}
                             columns={responseColumns}
-                            codeColumns={codeColumns}
-                            ignoredColumns={ignoredColumns}
-                            responseLabels={responseLabels}
+                            mappingState={mapping.state}
+                            ignoredColumns={draft.ignoredColumns}
+                            ignoredQuestionCodes={draft.ignoredQuestionCodes}
+                            columnsSettings={draft.columnsSettings}
                             validated={validatedSteps.includes("responses")}
-                            onResponseLabelsChange={handleResponseLabelsChange}
-                            onIgnoredColumnsChange={handleIgnoredColumnsChange}
-                            onValidate={() => handleStepValidated("responses")}
+                            saving={mapping.saving}
+                            errors={mapping.getErrors("responses")}
+                            onIgnoredColumnsChange={(ignoredColumns) =>
+                                mapping.updateStep("responses", {
+                                    ignoredColumns,
+                                })
+                            }
+                            onIgnoredQuestionCodesChange={(
+                                ignoredQuestionCodes,
+                            ) =>
+                                mapping.updateStep("responses", {
+                                    ignoredQuestionCodes,
+                                })
+                            }
+                            onColumnSettingsChange={(columnsSettings) =>
+                                mapping.updateStep("responses", {
+                                    columnsSettings,
+                                })
+                            }
+                            onValidate={() =>
+                                void handleValidateStep("responses")
+                            }
                         />
                     )}
                 </>

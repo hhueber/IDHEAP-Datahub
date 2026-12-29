@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/useTheme";
 import type {
     ImportColumnSummary,
+    MappingIssue,
     RoleType,
 } from "@/features/dataImport/dataImportTypes";
 import { DataImportStepFooter } from "@/features/dataImport/components/DataImportStepFooter";
@@ -11,6 +12,9 @@ type DataImportQuestionsStepProps = {
     columns: ImportColumnSummary[];
     questionRoles: Record<number, RoleType>;
     validated: boolean;
+    saving: boolean;
+    errors: MappingIssue[];
+    warnings: MappingIssue[];
     onQuestionRolesChange: (roles: Record<number, RoleType>) => void;
     onValidate: () => void;
 };
@@ -30,6 +34,9 @@ export function DataImportQuestionsStep({
     columns,
     questionRoles,
     validated,
+    saving,
+    errors,
+    warnings,
     onQuestionRolesChange,
     onValidate,
 }: DataImportQuestionsStepProps) {
@@ -302,9 +309,14 @@ export function DataImportQuestionsStep({
                             ? t("dataImport.questions.missingCode")
                             : null
                 }
+                errors={errors}
+                warnings={warnings}
                 validated={validated}
                 disabled={
-                    selectedCount === 0 || missingRoles > 0 || !hasCodeColumn
+                    saving ||
+                    selectedCount === 0 ||
+                    missingRoles > 0 ||
+                    !hasCodeColumn
                 }
                 onValidate={onValidate}
             />

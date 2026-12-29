@@ -1,112 +1,45 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/useTheme";
-import LoadingDots from "@/utils/LoadingDots";
-import { fetchDataImportPreview } from "@/features/dataImport/dataImportApi";
-import type { ImportColumnSummary } from "@/features/dataImport/dataImportTypes";
 import type {
-    DataImportResponseLabel,
-    DataImportResponseLabels,
-} from "@/features/dataImport/dataImportWorkflowTypes";
+    DataImportMappingState,
+    ImportColumnSummary,
+    MappingIssue,
+    ResponseColumnSettings,
+    ResponseColumnStatus,
+} from "@/features/dataImport/dataImportTypes";
 import { DataImportStepFooter } from "@/features/dataImport/components/DataImportStepFooter";
+import { DataImportColumnProfile } from "@/features/dataImport/components/responses/DataImportColumnProfile";
 
 type DataImportResponsesStepProps = {
-    importId: string;
     columns: ImportColumnSummary[];
-    codeColumns: ImportColumnSummary[];
+    mappingState: DataImportMappingState;
     ignoredColumns: number[];
-    responseLabels: DataImportResponseLabels;
+    ignoredQuestionCodes: string[];
+    columnsSettings: Record<number, ResponseColumnSettings>;
     validated: boolean;
-    onResponseLabelsChange: (labels: DataImportResponseLabels) => void;
+    saving: boolean;
+    errors: MappingIssue[];
     onIgnoredColumnsChange: (columns: number[]) => void;
+    onIgnoredQuestionCodesChange: (codes: string[]) => void;
+    onColumnSettingsChange: (
+        settings: Record<number, ResponseColumnSettings>,
+    ) => void;
     onValidate: () => void;
 };
 
-type ResponseCode = {
-    value: string;
-    count: number | null;
-};
-
-type ColumnStatus = "linked" | "unlinked" | "ignored";
-
-const CODES_PER_PAGE = 200;
-const MAX_CODE_PAGES = 25;
-
-const EMPTY_LABEL: DataImportResponseLabel = { ignored: false };
-
-const getResponseCodes = (column: ImportColumnSummary): ResponseCode[] => {
-    if (column.most_common_values && column.most_common_values.length > 0) {
-        return column.most_common_values.map((item) => ({
-            value: item.value ?? "",
-            count: item.count,
-        }));
-    }
-
-    return Array.from(new Set(column.sample_values ?? [])).map((value) => ({
-        value,
-        count: null,
-    }));
-};
-
-async function loadQuestionCodes(
-    importId: string,
-    codeColumns: ImportColumnSummary[],
-) {
-    const codes = new Set<string>();
-
-    for (const column of codeColumns) {
-        let page = 1;
-        let totalRows = 0;
-
-        try {
-            do {
-                const json = await fetchDataImportPreview({
-                    importId,
-                    section: column.section,
-                    page,
-                    perPage: CODES_PER_PAGE,
-                    issuesOnly: false,
-                    columnIndex: column.index,
-                });
-
-                if (!json.success) {
-                    throw new Error(json.detail);
-                }
-
-                json.data.rows.forEach((row) => {
-                    const value =
-                        row.cells[String(column.index)]?.value?.trim();
-
-                    if (value) codes.add(value);
-                });
-
-                totalRows = json.data.total_rows;
-                page += 1;
-            } while (
-                (page - 1) * CODES_PER_PAGE < totalRows &&
-                page <= MAX_CODE_PAGES
-            );
-        } catch (err) {
-            console.error(err);
-
-            (column.sample_values ?? []).forEach((value) => {
-                if (value.trim()) codes.add(value.trim());
-            });
-        }
-    }
-
-    return Array.from(codes);
-}
-
 export function DataImportResponsesStep({
-    importId,
     columns,
-    codeColumns,
+    mappingState,
     ignoredColumns,
-    responseLabels,
+    ignoredQuestionCodes,
+    columnsSettings,
     validated,
-    onResponseLabelsChange,
+    saving,
+    errors,
     onIgnoredColumnsChange,
+    onIgnoredQuestionCodesChange,
+    onColumnSettingsChange,
     onValidate,
 }: DataImportResponsesStepProps) {
     const { t } = useTranslation();
@@ -117,55 +50,28 @@ export function DataImportResponsesStep({
     const [selectedColumnIndex, setSelectedColumnIndex] = React.useState<
         number | null
     >(columns[0]?.index ?? null);
-    const [questionCodes, setQuestionCodes] = React.useState<string[]>([]);
-    const [loadingCodes, setLoadingCodes] = React.useState(false);
 
-    React.useEffect(() => {
-        let cancelled = false;
-
-        async function load() {
-            setLoadingCodes(true);
-
-            const codes = await loadQuestionCodes(importId, codeColumns);
-
-            if (!cancelled) {
-                setQuestionCodes(codes);
-                setLoadingCodes(false);
-            }
-        }
-
-        void load();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [importId, codeColumns]);
-
-    const codeSet = React.useMemo(
-        () => new Set(questionCodes),
-        [questionCodes],
+    const backendStatuses = React.useMemo(
+        () =>
+            new Map(
+                mappingState.response_columns.map((column) => [
+                    column.index,
+                    column.status,
+                ]),
+            ),
+        [mappingState],
     );
-
+    //ignored viens du local et linked vient du back
     const getStatus = React.useCallback(
-        (column: ImportColumnSummary): ColumnStatus => {
+        (column: ImportColumnSummary): ResponseColumnStatus => {
             if (ignoredColumns.includes(column.index)) return "ignored";
 
-            return codeSet.has(column.original_name.trim())
+            return backendStatuses.get(column.index) === "linked"
                 ? "linked"
                 : "unlinked";
         },
-        [ignoredColumns, codeSet],
+        [ignoredColumns, backendStatuses],
     );
-
-    const codesByColumn = React.useMemo(() => {
-        const result: Record<number, ResponseCode[]> = {};
-
-        columns.forEach((column) => {
-            result[column.index] = getResponseCodes(column);
-        });
-
-        return result;
-    }, [columns]);
 
     const linkedColumns = columns.filter(
         (column) => getStatus(column) === "linked",
@@ -176,16 +82,14 @@ export function DataImportResponsesStep({
     const ignoredCount =
         columns.length - linkedColumns.length - unlinkedColumns.length;
 
-    const linkedNames = new Set(
-        linkedColumns.map((column) => column.original_name.trim()),
-    );
-    const questionsWithoutResponses = questionCodes.filter(
-        (code) => !linkedNames.has(code),
-    ).length;
+    const questionsWithoutResponses =
+        mappingState.questions_without_responses.filter(
+            (code) => !ignoredQuestionCodes.includes(code),
+        );
 
     const groupedColumns = React.useMemo(() => {
         const query = search.trim().toLowerCase();
-        const groups: Record<ColumnStatus, ImportColumnSummary[]> = {
+        const groups: Record<ResponseColumnStatus, ImportColumnSummary[]> = {
             linked: [],
             unlinked: [],
             ignored: [],
@@ -207,28 +111,6 @@ export function DataImportResponsesStep({
     const selectedColumn =
         columns.find((column) => column.index === selectedColumnIndex) ?? null;
     const selectedStatus = selectedColumn ? getStatus(selectedColumn) : null;
-    const selectedCodes = selectedColumn
-        ? (codesByColumn[selectedColumn.index] ?? [])
-        : [];
-
-    const updateLabel = (
-        columnIndex: number,
-        value: string,
-        changes: Partial<DataImportResponseLabel>,
-    ) => {
-        const columnLabels = responseLabels[columnIndex] ?? {};
-
-        onResponseLabelsChange({
-            ...responseLabels,
-            [columnIndex]: {
-                ...columnLabels,
-                [value]: {
-                    ...(columnLabels[value] ?? EMPTY_LABEL),
-                    ...changes,
-                },
-            },
-        });
-    };
 
     const toggleIgnored = (columnIndex: number) => {
         if (ignoredColumns.includes(columnIndex)) {
@@ -249,13 +131,15 @@ export function DataImportResponsesStep({
     };
 
     const getWarning = () => {
-        if (codeColumns.length === 0) {
-            return t("dataImport.responses.noCodeColumn");
-        }
-
         if (unlinkedColumns.length > 0) {
             return t("dataImport.responses.unlinkedColumns", {
                 count: unlinkedColumns.length,
+            });
+        }
+
+        if (questionsWithoutResponses.length > 0) {
+            return t("dataImport.responses.questionsWithoutResponses", {
+                count: questionsWithoutResponses.length,
             });
         }
 
@@ -269,7 +153,6 @@ export function DataImportResponsesStep({
     const renderColumnButton = (column: ImportColumnSummary) => {
         const active = column.index === selectedColumnIndex;
         const status = getStatus(column);
-        const codeCount = codesByColumn[column.index]?.length ?? 0;
 
         return (
             <button
@@ -293,9 +176,12 @@ export function DataImportResponsesStep({
                     {column.original_name}
                 </span>
 
-                {status === "linked" && (
-                    <span className="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-700">
-                        {codeCount}
+                {status === "linked" && column.needs_review && (
+                    <span
+                        className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700"
+                        title={t("dataImport.responses.profile.needsReview")}
+                    >
+                        ?
                     </span>
                 )}
 
@@ -353,41 +239,35 @@ export function DataImportResponsesStep({
                     </div>
                 </div>
 
-                {loadingCodes ? (
-                    <div className="mt-4 flex items-center gap-3 text-sm">
-                        <LoadingDots />
-                        <span>{t("dataImport.responses.loadingCodes")}</span>
-                    </div>
-                ) : (
-                    <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                        <ResponsesMetric
-                            label={t("dataImport.responses.metrics.questions")}
-                            value={questionCodes.length}
-                        />
-                        <ResponsesMetric
-                            label={t("dataImport.responses.metrics.linked")}
-                            value={linkedColumns.length}
-                        />
-                        <ResponsesMetric
-                            label={t("dataImport.responses.metrics.unlinked")}
-                            value={unlinkedColumns.length}
-                            warning={unlinkedColumns.length > 0}
-                        />
-                        <ResponsesMetric
-                            label={t("dataImport.responses.metrics.ignored")}
-                            value={ignoredCount}
-                        />
-                    </div>
-                )}
-
-                {!loadingCodes && questionsWithoutResponses > 0 && (
-                    <p className="mt-3 text-xs opacity-70">
-                        {t("dataImport.responses.questionsWithoutResponses", {
-                            count: questionsWithoutResponses,
-                        })}
-                    </p>
-                )}
+                <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                    <ResponsesMetric
+                        label={t(
+                            "dataImport.responses.metrics.questionsWithoutResponses",
+                        )}
+                        value={questionsWithoutResponses.length}
+                        warning={questionsWithoutResponses.length > 0}
+                    />
+                    <ResponsesMetric
+                        label={t("dataImport.responses.metrics.linked")}
+                        value={linkedColumns.length}
+                    />
+                    <ResponsesMetric
+                        label={t("dataImport.responses.metrics.unlinked")}
+                        value={unlinkedColumns.length}
+                        warning={unlinkedColumns.length > 0}
+                    />
+                    <ResponsesMetric
+                        label={t("dataImport.responses.metrics.ignored")}
+                        value={ignoredCount}
+                    />
+                </div>
             </div>
+
+            <QuestionsWithoutResponses
+                codes={questionsWithoutResponses}
+                ignoredCodes={ignoredQuestionCodes}
+                onIgnoredCodesChange={onIgnoredQuestionCodesChange}
+            />
 
             {columns.length === 0 ? (
                 <div
@@ -423,7 +303,7 @@ export function DataImportResponsesStep({
                                     "unlinked",
                                     "linked",
                                     "ignored",
-                                ] as ColumnStatus[]
+                                ] as ResponseColumnStatus[]
                             ).map(
                                 (status) =>
                                     groupedColumns[status].length > 0 && (
@@ -488,18 +368,13 @@ export function DataImportResponsesStep({
                                                 </span>
                                             )}
 
-                                            <span className="opacity-60">
-                                                {t(
-                                                    `dataImport.types.${selectedColumn.detected_type}`,
-                                                )}{" "}
-                                                ·{" "}
-                                                {t(
-                                                    "dataImport.responses.codes",
-                                                    {
-                                                        count: selectedCodes.length,
-                                                    },
-                                                )}
-                                            </span>
+                                            {selectedColumn.needs_review && (
+                                                <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-700">
+                                                    {t(
+                                                        "dataImport.responses.profile.needsReview",
+                                                    )}
+                                                </span>
+                                            )}
                                         </div>
                                     </div>
 
@@ -545,115 +420,23 @@ export function DataImportResponsesStep({
                                     </p>
                                 )}
 
-                                {selectedStatus === "linked" &&
-                                    (selectedCodes.length === 0 ? (
-                                        <p className="py-10 text-center text-sm opacity-60">
-                                            {t("dataImport.responses.noCodes")}
-                                        </p>
-                                    ) : (
-                                        <div className="max-h-[30rem] overflow-auto">
-                                            <table className="w-full text-left text-sm">
-                                                <thead
-                                                    className="sticky top-0 z-10 text-xs uppercase tracking-wide"
-                                                    style={{
-                                                        backgroundColor:
-                                                            background,
-                                                    }}
-                                                >
-                                                    <tr
-                                                        className="border-b"
-                                                        style={{ borderColor }}
-                                                    >
-                                                        <th className="px-4 py-3 font-medium opacity-60">
-                                                            {t(
-                                                                "dataImport.responses.code",
-                                                            )}
-                                                        </th>
-                                                        <th className="px-4 py-3 font-medium opacity-60">
-                                                            {t(
-                                                                "dataImport.responses.count",
-                                                            )}
-                                                        </th>
-                                                        <th className="px-4 py-3 font-medium opacity-60">
-                                                            {t(
-                                                                "dataImport.responses.ignore",
-                                                            )}
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-
-                                                <tbody>
-                                                    {selectedCodes.map(
-                                                        (code) => {
-                                                            const label =
-                                                                responseLabels[
-                                                                    selectedColumn
-                                                                        .index
-                                                                ]?.[
-                                                                    code.value
-                                                                ] ??
-                                                                EMPTY_LABEL;
-
-                                                            return (
-                                                                <tr
-                                                                    key={
-                                                                        code.value
-                                                                    }
-                                                                    className="border-b last:border-b-0"
-                                                                    style={{
-                                                                        borderColor,
-                                                                        opacity:
-                                                                            label.ignored
-                                                                                ? 0.5
-                                                                                : 1,
-                                                                    }}
-                                                                >
-                                                                    <td className="px-4 py-2">
-                                                                        <span
-                                                                            className="rounded-lg px-2 py-0.5 font-mono text-xs"
-                                                                            style={{
-                                                                                backgroundColor:
-                                                                                    hoverPrimary04,
-                                                                            }}
-                                                                        >
-                                                                            {code.value ||
-                                                                                t(
-                                                                                    "dataImport.types.empty",
-                                                                                )}
-                                                                        </span>
-                                                                    </td>
-
-                                                                    <td className="px-4 py-2 text-xs opacity-70">
-                                                                        {code.count ??
-                                                                            "—"}
-                                                                    </td>
-
-                                                                    <td className="px-4 py-2">
-                                                                        <input
-                                                                            type="checkbox"
-                                                                            checked={
-                                                                                label.ignored
-                                                                            }
-                                                                            onChange={() =>
-                                                                                updateLabel(
-                                                                                    selectedColumn.index,
-                                                                                    code.value,
-                                                                                    {
-                                                                                        ignored:
-                                                                                            !label.ignored,
-                                                                                    },
-                                                                                )
-                                                                            }
-                                                                        />
-                                                                    </td>
-                                                                </tr>
-                                                            );
-                                                        },
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    ))}
+                                {selectedStatus !== "ignored" && (
+                                    <DataImportColumnProfile
+                                        column={selectedColumn}
+                                        settings={
+                                            columnsSettings[
+                                                selectedColumn.index
+                                            ]
+                                        }
+                                        onSettingsChange={(settings) =>
+                                            onColumnSettingsChange({
+                                                ...columnsSettings,
+                                                [selectedColumn.index]:
+                                                    settings,
+                                            })
+                                        }
+                                    />
+                                )}
                             </>
                         ) : (
                             <p className="py-10 text-center text-sm opacity-60">
@@ -670,7 +453,8 @@ export function DataImportResponsesStep({
                 })}
                 warning={getWarning()}
                 validated={validated}
-                disabled={loadingCodes || getWarning() !== null}
+                errors={errors}
+                disabled={saving || getWarning() !== null}
                 onValidate={onValidate}
             />
         </section>
@@ -713,6 +497,103 @@ function ResponsesMetric({
             >
                 {value}
             </div>
+        </div>
+    );
+}
+
+function QuestionsWithoutResponses({
+    codes,
+    ignoredCodes,
+    onIgnoredCodesChange,
+}: {
+    codes: string[];
+    ignoredCodes: string[];
+    onIgnoredCodesChange: (codes: string[]) => void;
+}) {
+    const { t } = useTranslation();
+    const { background, borderColor } = useTheme();
+
+    if (codes.length === 0 && ignoredCodes.length === 0) return null;
+
+    const buttonClass =
+        "shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80";
+
+    return (
+        <div
+            className="rounded-3xl border p-4 sm:p-5"
+            style={{ backgroundColor: background, borderColor }}
+        >
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <h3 className="text-sm font-semibold">
+                        {t("dataImport.responses.withoutResponses.title")}
+                    </h3>
+                    <p className="mt-1 text-xs opacity-70">
+                        {t("dataImport.responses.withoutResponses.description")}
+                    </p>
+                </div>
+
+                {codes.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={() =>
+                            onIgnoredCodesChange([...ignoredCodes, ...codes])
+                        }
+                        className={buttonClass}
+                        style={{ borderColor }}
+                    >
+                        {t("dataImport.responses.withoutResponses.ignoreAll")}
+                    </button>
+                )}
+            </div>
+
+            <ul className="mt-3 flex max-h-60 flex-col gap-1.5 overflow-y-auto pr-1">
+                {codes.map((code) => (
+                    <li
+                        key={code}
+                        className="flex items-center justify-between gap-3 text-sm"
+                    >
+                        <span className="min-w-0 truncate font-mono text-xs">
+                            {code}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                onIgnoredCodesChange([...ignoredCodes, code])
+                            }
+                            className={buttonClass}
+                            style={{ borderColor }}
+                        >
+                            {t("dataImport.responses.ignore")}
+                        </button>
+                    </li>
+                ))}
+
+                {ignoredCodes.map((code) => (
+                    <li
+                        key={code}
+                        className="flex items-center justify-between gap-3 text-sm opacity-60"
+                    >
+                        <span className="min-w-0 truncate font-mono text-xs line-through">
+                            {code}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                onIgnoredCodesChange(
+                                    ignoredCodes.filter(
+                                        (item) => item !== code,
+                                    ),
+                                )
+                            }
+                            className={buttonClass}
+                            style={{ borderColor }}
+                        >
+                            {t("dataImport.responses.restoreColumn")}
+                        </button>
+                    </li>
+                ))}
+            </ul>
         </div>
     );
 }

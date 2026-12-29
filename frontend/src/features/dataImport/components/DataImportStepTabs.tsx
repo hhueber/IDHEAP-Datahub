@@ -1,16 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/useTheme";
-import type { DataImportWorkflowStep } from "@/features/dataImport/dataImportWorkflowTypes";
+import type { DataImportStep } from "@/features/dataImport/dataImportTypes";
 
 type DataImportStepTabsProps = {
-    activeStep: DataImportWorkflowStep;
-    validatedSteps: DataImportWorkflowStep[];
+    activeStep: DataImportStep;
+    validatedSteps: DataImportStep[];
     disabled?: boolean;
-    onChange: (step: DataImportWorkflowStep) => void;
+    onChange: (step: DataImportStep) => void;
 };
 
 const STEPS: {
-    key: DataImportWorkflowStep;
+    key: DataImportStep;
     labelKey: string;
     descriptionKey: string;
 }[] = [
