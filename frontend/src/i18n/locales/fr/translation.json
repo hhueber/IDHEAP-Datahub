@@ -931,7 +931,7 @@
          },
          "municipalities": {
             "title": "Communes",
-            "description": "Choisir les colonnes qui identifient les communes."
+            "description": "Choisir la colonne qui identifie les communes."
          },
          "questions": {
             "title": "Questions",
@@ -939,7 +939,7 @@
          },
          "responses": {
             "title": "Réponses",
-            "description": "Lier les colonnes aux questions et associer les codes à des libellés."
+            "description": "Lier les colonnes aux questions et vérifier leur type."
          },
          "locked": "Validez l’étape précédente pour débloquer celle-ci.",
          "done": {
@@ -952,10 +952,32 @@
          "continue": "Continuer",
          "validated": "Étape validée"
       },
+      "mapping": {
+         "municipalities": {
+            "missing_column": "Aucune colonne n’est sélectionnée.",
+            "no_valid_ofs": "La colonne choisie ne contient aucun numéro OFS valide.",
+            "previous_step_not_validated": "L’étape précédente doit être validée d’abord."
+         },
+         "questions": {
+            "municipality_column_has_role": "La colonne des communes ne peut pas avoir un rôle de question.",
+            "unchosen_role": "Colonnes sans rôle : {{values}}",
+            "duplicate_role": "Rôles attribués à plusieurs colonnes : {{values}}",
+            "missing_role": "Rôles obligatoires manquants : {{values}}",
+            "duplicate_codes": "Codes de question en double ({{total}}) : {{values}}",
+            "question_without_text": "Questions sans libellé ni traduction, le code servira de libellé ({{total}}) : {{values}}",
+            "previous_step_not_validated": "L’étape précédente doit être validée d’abord."
+         },
+         "responses": {
+            "unlinked_columns": "Colonnes sans question ({{total}}) : {{values}}",
+            "questions_without_responses": "Questions sans colonne de réponses ({{total}}) : {{values}}",
+            "no_linked_columns": "Aucune colonne n’est liée à une question.",
+            "previous_step_not_validated": "L’étape précédente doit être validée d’abord."
+         }
+      },
       "municipalities": {
          "badge": "Étape 2",
          "title": "Colonnes des communes",
-         "description": "Sélectionnez la ou les colonnes qui permettent de reconnaître les communes (numéro OFS ou nom). Les colonnes détectées automatiquement sont proposées en premier.",
+         "description": "lectionnez la colonne qui contient le numéro OFS des communes. Les colonnes détectées automatiquement sont proposées en premier.",
          "searchPlaceholder": "Rechercher une colonne...",
          "keyTypes": {
             "ofs": "Identifiant : numéro OFS",
@@ -965,12 +987,12 @@
          "noColumns": "Aucune colonne ne correspond à la recherche.",
          "selected_one": "{{count}} colonne sélectionnée",
          "selected_other": "{{count}} colonnes sélectionnées",
-         "noneSelected": "Sélectionnez au moins une colonne pour continuer."
+         "noneSelected": "Sélectionnez une colonne pour continuer."
       },
       "questions": {
          "badge": "Étape 3",
          "title": "Colonnes des questions",
-         "description": "Sélectionnez les colonnes qui décrivent les questions de l’étude et indiquez le rôle de chacune (code, libellé, texte par langue, année).",
+         "description": "Sélectionnez les colonnes qui décrivent les questions de l’étude et indiquez le rôle de chacune (code, libellé, texte par langue).",
          "searchPlaceholder": "Rechercher une colonne...",
          "selectedOnly": "Uniquement les colonnes sélectionnées",
          "role": "Rôle",
@@ -985,9 +1007,8 @@
       "responses": {
          "badge": "Étape 4",
          "title": "Réponses",
-         "description": "Une colonne de réponses est liée à une question lorsque son nom est identique au code de la question. Ignorez les colonnes ou les codes qui ne doivent pas être importés.",
+         "description": "Une colonne de réponses est liée à une question lorsque son nom est identique au code de la question. Ignorez les colonnes ou les questions qui ne doivent pas être importés.",
          "searchPlaceholder": "Rechercher une colonne...",
-         "loadingCodes": "Chargement des codes de questions...",
          "ignoreUnlinked": "Ignorer les colonnes sans question",
          "ignoreColumn": "Ignorer la colonne",
          "restoreColumn": "Ne plus ignorer",
@@ -997,26 +1018,41 @@
          "noColumns": "Aucune colonne restante : toutes les colonnes sont utilisées comme communes ou questions.",
          "noCodes": "Aucune valeur trouvée dans cette colonne.",
          "chooseColumn": "Choisissez une colonne dans la liste.",
-         "noCodeColumn": "Aucune colonne n’a le rôle « code » à l’étape Questions.",
          "noLinkedColumns": "Aucune colonne n’est liée à une question.",
          "unlinkedColumns_one": "{{count}} colonne n’est liée à aucune question : ignorez-la pour continuer.",
          "unlinkedColumns_other": "{{count}} colonnes ne sont liées à aucune question : ignorez-les pour continuer.",
-         "questionsWithoutResponses_one": "{{count}} question n’a pas de colonne de réponses.",
-         "questionsWithoutResponses_other": "{{count}} questions n’ont pas de colonne de réponses.",
+         "questionsWithoutResponses_one": "{{count}} question n’a pas de colonne de réponses : ignorez-la pour continuer.",
+         "questionsWithoutResponses_other": "{{count}} questions n’ont pas de colonne de réponses : ignorez-les pour continuer.",
          "groups": {
             "linked": "Liées à une question",
             "unlinked": "Sans question",
             "ignored": "Ignorées"
          },
          "metrics": {
-            "questions": "Codes de questions",
+            "questionsWithoutResponses": "Questions sans réponses",
             "linked": "Colonnes liées",
             "unlinked": "Sans question",
             "ignored": "Ignorées"
          },
-         "codes_one": "{{count}} code",
-         "codes_other": "{{count}} codes",
-         "code": "Code",
+         "withoutResponses": {
+            "title": "Questions sans réponses",
+            "description": "Ces questions n’ont pas de colonne de réponses. Une question ignorée ne sera pas créée.",
+            "ignoreAll": "Tout ignorer"
+         },
+         "profile": {
+            "type": "Type",
+            "kind": "Nature",
+            "kinds": {
+               "discrete": "Discret",
+               "continuous": "Continu"
+            },
+            "min": "Minimum",
+            "max": "Maximum",
+            "answers": "Réponses",
+            "atypicalValues": "Valeurs atypiques (non numériques)",
+            "needsReview": "À vérifier"
+         },
+         "code": "Valeur",
          "count": "Occurrences",
          "ignore": "Ignorer",
          "summary_one": "{{count}} colonne de réponses liée",
