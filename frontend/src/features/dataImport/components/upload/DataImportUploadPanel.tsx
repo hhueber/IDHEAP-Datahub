@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/useTheme";
 import { DataImportDropzone } from "@/features/dataImport/components/DataImportDropzone";
-import { DataImportYearsInput } from "@/features/dataImport/components/years/DataImportYearsInput";
+import { DataImportYearInput } from "@/features/dataImport/components/year/DataImportYearInput";
 import { ProjectSelector } from "@/features/dataImport/components/project/ProjectSelector";
 import { NewProjectData, Project } from "../../dataImportTypes";
 import { newProjectCreate, getAllProject } from "../../dataImportApi";
@@ -13,7 +13,7 @@ type DataImportUploadPanelProps = {
         files: File[];
         displayName: string | null;
         project_id: number;
-        years: number[];
+        year: number;
     }) => Promise<void>;
 };
 
@@ -27,8 +27,8 @@ export function DataImportUploadPanel({
 
     const [files, setFiles] = React.useState<File[]>([]);
     const [displayName, setDisplayName] = React.useState("");
-    const [years, setYears] = React.useState<number[]>([]);
-    const [yearsError, setYearsError] = React.useState<string | null>(null);
+    const [year, setYear] = React.useState<number | null>(null);
+    const [yearError, setYearError] = React.useState<string | null>(null);
     const [projects, setProjects] = React.useState<Project[]>([]);
     const [projectUid, setProjectUid] = React.useState<number | null>(null);
 
@@ -55,19 +55,19 @@ export function DataImportUploadPanel({
             return;
         }
 
-        if (years.length === 0) {
-            setYearsError(t("dataImport.years.required"));
+        if (year === null) {
+            setYearError(t("dataImport.years.required"));
 
             return;
         }
 
-        setYearsError(null);
+        setYearError(null);
 
         await onSubmit({
             files,
             displayName: displayName.trim() || null,
             project_id: projectUid,
-            years,
+            year,
         });
     };
 
@@ -170,24 +170,21 @@ export function DataImportUploadPanel({
             <div className="mb-5">
                 <div className="mb-2 flex items-center justify-between gap-3">
                     <span className="text-sm font-medium">
-                        {t("dataImport.years.label")}
+                        {t("dataImport.year.label")}
                     </span>
 
                     <span className="text-xs opacity-55">
-                        {t("dataImport.years.requiredBadge")}
+                        {t("dataImport.year.requiredBadge")}
                     </span>
                 </div>
 
-                <DataImportYearsInput
-                    years={years}
+                <DataImportYearInput
+                    year={year}
                     disabled={loading}
-                    error={yearsError}
-                    onChange={(nextYears) => {
-                        setYears(nextYears);
-
-                        if (nextYears.length > 0) {
-                            setYearsError(null);
-                        }
+                    error={yearError}
+                    onChange={(nextYear) => {
+                        setYear(nextYear);
+                        if (nextYear !== null) setYearError(null);
                     }}
                 />
             </div>
@@ -260,9 +257,7 @@ export function DataImportUploadPanel({
             <div className="mt-5 flex justify-end">
                 <button
                     type="button"
-                    disabled={
-                        loading || files.length === 0 || years.length === 0
-                    }
+                    disabled={loading || files.length === 0 || year === null}
                     onClick={() => void submit()}
                     className="rounded-xl border px-5 py-2.5 text-sm font-semibold transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
                     style={{

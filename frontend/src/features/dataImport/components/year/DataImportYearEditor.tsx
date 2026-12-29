@@ -1,44 +1,44 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/useTheme";
-import { patchDataImportYears } from "@/features/dataImport/dataImportApi";
-import { DataImportYearsInput } from "@/features/dataImport/components/years/DataImportYearsInput";
+import { patchDataImportYear } from "@/features/dataImport/dataImportApi";
+import { DataImportYearInput } from "@/features/dataImport/components/year/DataImportYearInput";
 
-type DataImportYearsEditorProps = {
+type DataImportYearEditorProps = {
     importId: string;
-    years: number[];
+    year: number;
     disabled?: boolean;
-    onSaved: (years: number[]) => void;
+    onSaved: (year: number) => void;
 };
 
-export function DataImportYearsEditor({
+export function DataImportYearEditor({
     importId,
-    years,
+    year,
     disabled = false,
     onSaved,
-}: DataImportYearsEditorProps) {
+}: DataImportYearEditorProps) {
     const { t } = useTranslation();
     const { textColor, background, borderColor, hoverPrimary04, primary } =
         useTheme();
     const [editing, setEditing] = React.useState(false);
-    const [draftYears, setDraftYears] = React.useState<number[]>(years);
+    // null pendant l'édition si le champ est vide ou incomplet
+    const [draftYear, setDraftYear] = React.useState<number | null>(year);
     const [saving, setSaving] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
 
     React.useEffect(() => {
-        setDraftYears(years);
-    }, [years]);
+        setDraftYear(year);
+    }, [year]);
 
     const cancel = () => {
-        setDraftYears(years);
+        setDraftYear(year);
         setError(null);
         setEditing(false);
     };
 
     const save = async () => {
-        if (draftYears.length === 0) {
-            setError(t("dataImport.years.required"));
-
+        if (draftYear === null) {
+            setError(t("dataImport.year.required"));
             return;
         }
 
@@ -46,20 +46,19 @@ export function DataImportYearsEditor({
         setError(null);
 
         try {
-            const json = await patchDataImportYears({
+            const json = await patchDataImportYear({
                 importId,
-                years: draftYears,
+                year: draftYear,
             });
 
             if (!json.success) {
                 throw new Error(json.detail || t("common.error"));
             }
 
-            onSaved(json.data.years);
+            onSaved(json.data.year);
             setEditing(false);
         } catch (err: any) {
             console.error(err);
-
             setError(err?.message || t("common.error"));
         } finally {
             setSaving(false);
@@ -70,21 +69,18 @@ export function DataImportYearsEditor({
         return (
             <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-medium opacity-60">
-                    {t("dataImport.years.label")}
+                    {t("dataImport.year.label")}
                 </span>
 
-                {years.map((year) => (
-                    <span
-                        key={year}
-                        className="rounded-full border px-2.5 py-1 text-xs font-semibold"
-                        style={{
-                            borderColor,
-                            backgroundColor: hoverPrimary04,
-                        }}
-                    >
-                        {year}
-                    </span>
-                ))}
+                <span
+                    className="rounded-full border px-2.5 py-1 text-xs font-semibold"
+                    style={{
+                        borderColor,
+                        backgroundColor: hoverPrimary04,
+                    }}
+                >
+                    {year}
+                </span>
 
                 <button
                     type="button"
@@ -97,7 +93,7 @@ export function DataImportYearsEditor({
                         color: textColor,
                     }}
                 >
-                    {t("dataImport.years.edit")}
+                    {t("dataImport.year.edit")}
                 </button>
             </div>
         );
@@ -112,17 +108,17 @@ export function DataImportYearsEditor({
             }}
         >
             <div className="mb-3 text-sm font-semibold">
-                {t("dataImport.years.editTitle")}
+                {t("dataImport.year.editTitle")}
             </div>
 
-            <DataImportYearsInput
-                years={draftYears}
+            <DataImportYearInput
+                year={draftYear}
                 disabled={disabled || saving}
                 error={error}
-                onChange={(nextYears) => {
-                    setDraftYears(nextYears);
+                onChange={(nextYear) => {
+                    setDraftYear(nextYear);
 
-                    if (nextYears.length > 0) {
+                    if (nextYear !== null) {
                         setError(null);
                     }
                 }}
@@ -144,7 +140,12 @@ export function DataImportYearsEditor({
 
                 <button
                     type="button"
-                    disabled={disabled || saving || draftYears.length === 0}
+                    disabled={
+                        disabled ||
+                        saving ||
+                        draftYear === null ||
+                        draftYear === year
+                    }
                     onClick={() => void save()}
                     className="rounded-xl border px-4 py-2 text-sm font-semibold transition hover:opacity-85 disabled:opacity-40"
                     style={{

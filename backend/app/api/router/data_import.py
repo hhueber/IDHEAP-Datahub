@@ -17,6 +17,7 @@ from app.schemas.data_import import (
     DataImportDeleteResponse,
     DataImportIssuesResponse,
     DataImportListResponse,
+    DataImportMappingResponse,
     DataImportNamePatch,
     DataImportNameResponse,
     DataImportNewProject,
@@ -25,17 +26,26 @@ from app.schemas.data_import import (
     DataImportPreviewResponse,
     DataImportProjectMetadataData,
     DataImportProjectMetadataResponse,
+    DataImportStepEnum,
     DataImportUploadResponse,
     DataImportWorkspaceUploadResponse,
-    DataImportYearsPatch,
-    DataImportYearsResponse,
+    DataImportYearPatch,
+    DataImportYearResponse,
     DataProjectResponse,
     ImportSectionEnum,
+    MunicipalitiesStepPayload,
+    QuestionStepPayload,
+    ResponsesStepPayload,
 )
 from app.services.add_database.import_survey_service import import_new_survey_pipeline
 from app.services.add_database.survey_project_service import (
     create_project,
     get_projects,
+)
+from app.services.data_import.data_import_mapping_service import (
+    get_mapping_state,
+    save_mapping_step,
+    validate_metadata_step,
 )
 from app.services.data_import.data_import_metadata_service import (
     get_dataset_metadata,
@@ -59,21 +69,82 @@ from app.services.data_import.data_import_service import (
     preview_import_section,
     save_import_upload,
     update_import_display_name,
-    update_import_years,
+    update_import_year,
 )
 
 router = APIRouter()
 
 
-@router.post("/upload", response_model=DataImportUploadResponse)
-async def upload_data_file(
-    file: UploadFile = File(...),
-    years: list[int] = Form(...),
+def _mapping_response(state: dict, validated: bool, requested: bool) -> dict:
+    if requested and not validated:
+        return {"success": False, "detail": "Step has error", "data": state}
+    return {"success": True, "detail": "Mapping Saved", "data": state}
+
+
+@router.get("/{import_id}/mapping", response_model=DataImportMappingResponse)
+async def get_data_import_mapping(
+    import_id: str,
     _current_user=Depends(
         require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
     ),
 ):
-    data = await save_import_upload(file=file, years=years)
+    state = await get_mapping_state(import_id)
+    return {"success": True, "detail": "Mapping loaded", "data": state}
+
+
+@router.put(
+    "/{import_id}/mapping/municipalities", response_model=DataImportMappingResponse
+)
+async def put_mapping_municipalities(
+    import_id: str,
+    payload: MunicipalitiesStepPayload,
+    _current_user=Depends(
+        require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
+    ),
+):
+    state, validated = await save_mapping_step(
+        import_id, DataImportStepEnum.municipalities, payload
+    )
+    return _mapping_response(state, validated, payload.validate_step)
+
+
+@router.put("/{import_id}/mapping/questions", response_model=DataImportMappingResponse)
+async def put_mapping_questions(
+    import_id: str,
+    payload: QuestionStepPayload,
+    _current_user=Depends(
+        require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
+    ),
+):
+    state, validated = await save_mapping_step(
+        import_id, DataImportStepEnum.questions, payload
+    )
+    return _mapping_response(state, validated, payload.validate_step)
+
+
+@router.put("/{import_id}/mapping/responses", response_model=DataImportMappingResponse)
+async def put_mapping_responses(
+    import_id: str,
+    payload: ResponsesStepPayload,
+    _current_user=Depends(
+        require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
+    ),
+):
+    state, validated = await save_mapping_step(
+        import_id, DataImportStepEnum.responses, payload
+    )
+    return _mapping_response(state, validated, payload.validate_step)
+
+
+@router.post("/upload", response_model=DataImportUploadResponse)
+async def upload_data_file(
+    file: UploadFile = File(...),
+    year: int = Form(...),
+    _current_user=Depends(
+        require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
+    ),
+):
+    data = await save_import_upload(file=file, year=year)
 
     return {
         "success": True,
@@ -134,7 +205,7 @@ async def patch_dataset_metadata(
     ),
 ):
     await update_dataset_metadata(import_id, payload)
-
+    validate_metadata_step(import_id)
     return {"success": True, "detail": "Dataset Metadata patched successfully"}
 
 
@@ -345,22 +416,22 @@ async def get_data_import_summary(
     }
 
 
-@router.patch("/{import_id}/years", response_model=DataImportYearsResponse)
-async def update_data_import_years(
+@router.patch("/{import_id}/year", response_model=DataImportYearResponse)
+async def update_data_import_year(
     import_id: str,
-    payload: DataImportYearsPatch,
+    payload: DataImportYearPatch,
     _current_user=Depends(
         require_permission(PermissionScope.DATASET, PermissionLevel.MANAGE)
     ),
 ):
-    data = await update_import_years(
+    data = await update_import_year(
         import_id=import_id,
-        years=payload.years,
+        year=payload.year,
     )
 
     return {
         "success": True,
-        "detail": "Import years updated",
+        "detail": "Import year updated",
         "data": data,
     }
 
@@ -406,7 +477,7 @@ async def confirm_data_import_columns(
 async def upload_data_files(
     files: list[UploadFile] = File(...),
     display_name: str | None = Form(None),
-    years: list[int] = Form(...),
+    year: int = Form(...),
     project_id: int = Form(...),
     db: AsyncSession = Depends(get_db),
     _current_user=Depends(
@@ -420,7 +491,7 @@ async def upload_data_files(
         files=files,
         display_name=display_name,
         project_id=project_id,
-        years=years,
+        year=year,
         db=db,
     )
 

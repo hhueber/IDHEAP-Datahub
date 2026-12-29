@@ -5,7 +5,7 @@ import type {
     DataImportJobSummary,
 } from "@/features/dataImport/dataImportTypes";
 import { DataImportDisplayNameEditor } from "@/features/dataImport/components/DataImportDisplayNameEditor";
-import { DataImportYearsEditor } from "@/features/dataImport/components/years/DataImportYearsEditor";
+import { DataImportYearEditor } from "@/features/dataImport/components/year/DataImportYearEditor";
 
 type DataImportWorkflowHeaderProps = {
     currentJob: DataImportJobSummary | null;
@@ -15,7 +15,7 @@ type DataImportWorkflowHeaderProps = {
     onToggleJobs: () => void;
     onChangeFile: () => void;
     onDisplayNameSaved: (displayName: string | null) => void;
-    onYearsSaved: (years: number[]) => void;
+    onYearSaved: (years: number) => void;
 };
 
 export function DataImportWorkflowHeader({
@@ -26,7 +26,7 @@ export function DataImportWorkflowHeader({
     onToggleJobs,
     onChangeFile,
     onDisplayNameSaved,
-    onYearsSaved,
+    onYearSaved,
 }: DataImportWorkflowHeaderProps) {
     const { t } = useTranslation();
     const { textColor, background, borderColor, hoverPrimary04, primary } =
@@ -111,11 +111,11 @@ export function DataImportWorkflowHeader({
                             · {analysis.total_issues}{" "}
                             {t("dataImport.summary.issues")}
                         </div>
-                        <DataImportYearsEditor
+                        <DataImportYearEditor
                             importId={currentJob.import_id}
-                            years={analysis.years}
+                            year={analysis.year}
                             disabled={loading}
-                            onSaved={onYearsSaved}
+                            onSaved={onYearSaved}
                         />
                     </div>
 

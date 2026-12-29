@@ -1,3 +1,5 @@
+import { DataImportMetadataStep } from "./components/metadata/DataImportMetadataStep";
+
 export type ImportOrientation = "normal" | "transposed" | "unknown";
 
 export enum GranularityEnum {
@@ -34,8 +36,89 @@ export type RoleType =
     | "text_it"
     | "text_de"
     | "text_rm"
-    | "year"
     | "unchosed";
+
+export type DataImportStep =
+    "metadata" | "municipalities" | "questions" | "responses";
+
+export type MappingStep = Exclude<DataImportStep, "metadata">;
+
+export type ValueKind = "discrete" | "continuous";
+
+export type MappingColumnRef = {
+    index: number;
+    name: string;
+};
+
+export type ResponseColumnSettings = {
+    value_type: DetectedType | null;
+    value_kind: ValueKind | null;
+};
+
+export type MappingQuestionRole = MappingColumnRef & {
+    role: Exclude<RoleType, "unchosed"> | null;
+};
+
+export type MappingResponseColumn = MappingColumnRef & ResponseColumnSettings;
+
+export type MunicipalitiesMapping = {
+    column: MappingColumnRef | null;
+};
+
+export type QuestionsMapping = {
+    roles: MappingQuestionRole[];
+};
+
+export type ResponsesMapping = {
+    ignored_columns: MappingColumnRef[];
+    ignored_question_codes: string[];
+    columns: MappingResponseColumn[];
+};
+
+export type MappingStepPayload =
+    MunicipalitiesMapping | QuestionsMapping | ResponsesMapping;
+
+export type SaveMappingStepParams = {
+    importId: string;
+    step: MappingStep;
+    payload: MappingStepPayload;
+    validate: boolean;
+};
+
+export type DataImportMapping = {
+    version: number;
+    validated_steps: DataImportStep[];
+    municipalities: MunicipalitiesMapping | null;
+    questions: QuestionsMapping | null;
+    responses: ResponsesMapping | null;
+};
+
+export type MappingIssue = {
+    step: DataImportStep;
+    issue_code: string;
+    message_key: string;
+    values: string[];
+};
+
+export type ResponseColumnStatus = "linked" | "unlinked" | "ignored";
+
+export type MappingResponseColumnState = MappingColumnRef & {
+    status: ResponseColumnStatus;
+};
+
+export type DataImportMappingState = {
+    mapping: DataImportMapping;
+    errors: MappingIssue[];
+    warnings: MappingIssue[];
+    response_columns: MappingResponseColumnState[];
+    questions_without_responses: string[];
+};
+
+export type DataImportMappingResponse = {
+    success: boolean;
+    detail: string;
+    data: DataImportMappingState;
+};
 
 export type DataImportUploadResponse = {
     success: boolean;
@@ -45,7 +128,7 @@ export type DataImportUploadResponse = {
         filename: string;
         display_name: string | null;
         size: number;
-        years: number[];
+        year: number;
     };
 };
 
@@ -76,6 +159,12 @@ export type ImportColumnSummary = {
     unique_count?: number | null;
     sample_values?: string[] | null;
     most_common_values?: ImportMostCommonValue[] | null;
+
+    suggested_value_kind?: ValueKind | null;
+    numeric_min?: number | null;
+    numeric_max?: number | null;
+    atypical_values?: ImportMostCommonValue[] | null;
+    needs_review?: boolean;
 };
 
 export type DataImportAnalyzeResponse = {
@@ -87,7 +176,7 @@ export type DataImportAnalyzeResponse = {
         columns: number;
         cells: number;
         orientation: ImportOrientation;
-        years: number[];
+        year: number;
         files_count?: number;
         resources_count?: number;
         detected_survey: {
@@ -184,7 +273,7 @@ export type DataImportJobSummary = {
     detected_survey_year: number | null;
     files_count: number;
     resources_count: number;
-    years: number[];
+    year: number;
 };
 
 export type Link = {
@@ -305,7 +394,7 @@ export type DataImportWorkspaceUploadData = {
     size: number;
     files_count: number;
     resources_count: number;
-    years: number[];
+    year: number;
     resources: DataImportResourceSummary[];
     added_resources: DataImportResourceSummary[];
 };
@@ -343,12 +432,12 @@ export type DataImportActiveResourceResponse = {
     };
 };
 
-export type DataImportYearsResponse = {
+export type DataImportYearResponse = {
     success: boolean;
     detail: string;
     data: {
         import_id: string;
-        years: number[];
+        year: number;
     };
 };
 

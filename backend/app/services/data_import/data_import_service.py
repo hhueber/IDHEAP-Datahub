@@ -56,8 +56,8 @@ from app.services.data_import.data_import_workspace_service import (
 )
 
 
-async def save_import_upload(file: UploadFile, years: list[int]) -> dict[str, Any]:
-    result = await create_import_workspace(files=[file], years=years)
+async def save_import_upload(file: UploadFile, year: int) -> dict[str, Any]:
+    result = await create_import_workspace(files=[file], year=year)
 
     first_resource = result["resources"][0]
 
@@ -66,7 +66,7 @@ async def save_import_upload(file: UploadFile, years: list[int]) -> dict[str, An
         "filename": first_resource["filename"],
         "display_name": result["display_name"],
         "size": result["size"],
-        "years": result["years"],
+        "year": result["year"],
     }
 
 
@@ -121,7 +121,7 @@ async def list_import_jobs() -> list[dict[str, Any]]:
                 "detected_survey_year": detected_survey.get("year"),
                 "files_count": len(sources),
                 "resources_count": len(resources),
-                "years": metadata.get("years") or [],
+                "year": metadata.get("year"),
             }
         )
 
@@ -212,7 +212,7 @@ async def analyze_import_file(
 
     metadata = read_metadata(import_dir)
 
-    analysis["years"] = metadata.get("years") or []
+    analysis["year"] = metadata.get("year")
     analysis["files_count"] = len(metadata.get("sources") or [])
     analysis["resources_count"] = len(metadata.get("resources") or [])
 
@@ -380,13 +380,13 @@ async def create_import_workspace(
     files: list[UploadFile],
     display_name: str | None = None,
     project_id: int,
-    years: list[int],
+    year: int,
     db: AsyncSession,
 ) -> dict[str, Any]:
     if not files:
         raise ValueError("At least one file is required")
 
-    normalized_years = normalize_import_years(years)
+    normalized_year = normalize_import_year(year)
 
     result = await db.execute(
         select(Metadata)
@@ -417,7 +417,7 @@ async def create_import_workspace(
     metadata: dict[str, Any] = {
         "import_id": import_id,
         "display_name": clean_display_name,
-        "years": normalized_years,
+        "year": normalized_year,
         "project_id": project_id,
         "created_at": now,
         "updated_at": now,
@@ -496,7 +496,7 @@ def build_workspace_upload_payload(
     return {
         "import_id": metadata["import_id"],
         "display_name": metadata.get("display_name"),
-        "years": metadata.get("years") or [],
+        "year": metadata.get("year"),
         "size": sum(int(source.get("size") or 0) for source in sources),
         "files_count": len(sources),
         "resources_count": len(resources),
@@ -516,19 +516,18 @@ def clean_display_name(display_name: str | None) -> str | None:
     return clean_value or None
 
 
-def normalize_import_years(
-    years: list[int] | None,
-) -> list[int]:
-    normalized_years = sorted({int(year) for year in years or []})
+def normalize_import_year(
+    year: int | None,
+) -> int:
+    if year is None:
+        raise ValueError("A year is required")
 
-    if not normalized_years:
-        raise ValueError("At least one year is required")
+    year = int(year)
 
-    for year in normalized_years:
-        if not 1000 <= year <= 9999:
-            raise ValueError("Each year must contain exactly four digits")
+    if not 1000 <= year <= 9999:
+        raise ValueError("The year must contain 4 digits")
 
-    return normalized_years
+    return year
 
 
 async def list_import_resources(
@@ -605,18 +604,18 @@ async def set_active_import_resource(
     }
 
 
-async def update_import_years(
+async def update_import_year(
     *,
     import_id: str,
-    years: list[int],
+    year: int,
 ) -> dict[str, Any]:
     import_dir = get_import_dir(import_id)
 
     metadata = read_metadata(import_dir)
 
-    normalized_years = normalize_import_years(years)
+    normalized_year = normalize_import_year(year)
 
-    metadata["years"] = normalized_years
+    metadata["year"] = normalized_year
     metadata["updated_at"] = datetime.now(timezone.utc).isoformat()
 
     write_metadata(import_dir, metadata)
@@ -630,11 +629,15 @@ async def update_import_years(
     if analysis_path.exists():
         analysis = read_analysis(import_dir)
 
-        analysis["years"] = normalized_years
+        analysis["year"] = normalized_year
 
         write_analysis(import_dir, analysis)
 
     return {
         "import_id": import_id,
-        "years": normalized_years,
+        "year": normalized_year,
     }
+
+
+def get_import_year(metadata: dict[str, Any]) -> int | None:
+    return metadata.get("year")

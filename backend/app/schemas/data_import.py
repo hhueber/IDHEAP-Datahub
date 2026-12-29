@@ -1,26 +1,24 @@
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.granularity import GranularityEnum
 
 
-class ImportOrientationEnum(str, Enum):
-    normal = "normal"
-    transposed = "transposed"
-    unknown = "unknown"
-
-
-class ImportSectionEnum(str, Enum):
-    dataset = "dataset"
+class DataImportStepEnum(str, Enum):
+    metadata = "metadata"
+    municipalities = "municipalities"
     questions = "questions"
     responses = "responses"
-    choices = "choices"
-    municipalities = "municipalities"
-    metadata = "metadata"
-    unclassified = "unclassified"
-    ignored = "ignored"
+
+
+STEP_ORDER: list[DataImportStepEnum] = list(DataImportStepEnum)
+
+
+class ValueKindEnum(str, Enum):
+    discrete = "discrete"
+    continuous = "continuous"
 
 
 class DetectedTypeEnum(str, Enum):
@@ -34,6 +32,17 @@ class DetectedTypeEnum(str, Enum):
     mixed = "mixed"
 
 
+class ImportSectionEnum(str, Enum):
+    dataset = "dataset"
+    questions = "questions"
+    responses = "responses"
+    choices = "choices"
+    municipalities = "municipalities"
+    metadata = "metadata"
+    unclassified = "unclassified"
+    ignored = "ignored"
+
+
 class ImportRoleEnum(str, Enum):
     code = "code"
     label = "label"
@@ -42,7 +51,103 @@ class ImportRoleEnum(str, Enum):
     text_it = "text_it"
     text_de = "text_de"
     text_rm = "text_rm"
-    year = "year"
+
+
+class MappingColumnRef(BaseModel):
+    index: int = Field(ge=0)
+    name: str
+
+
+class MappingQuestionRole(MappingColumnRef):
+    role: ImportRoleEnum | None = None  # None = unchosed
+
+
+class MappingResponseColumn(MappingColumnRef):
+    value_type: DetectedTypeEnum | None = None
+    value_kind: ValueKindEnum | None = None
+
+
+class MunicipialitesMapping(BaseModel):
+    column: MappingColumnRef | None = None
+
+
+class QuestionsMapping(BaseModel):
+    roles: list[MappingQuestionRole] = Field(default_factory=list)
+
+
+class ResponseMapping(BaseModel):
+    ignored_columns: list[MappingColumnRef] = Field(default_factory=list)
+    ignored_question_codes: list[str] = Field(default_factory=list)
+    columns: list[MappingResponseColumn] = Field(default_factory=list)
+
+
+class DataImportMapping(BaseModel):
+    version: int = (
+        1  # We add version for handling the case if we modify while existing import
+    )
+    validated_steps: list[DataImportStepEnum] = Field(default_factory=list)
+    municipalities: MunicipialitesMapping | None = None
+    questions: QuestionsMapping | None = None
+    responses: ResponseMapping | None = None
+
+
+# We need to do this because the json has a validate fiels
+# and pydantic has a validate method so to avoid conflict
+# we need to do this
+class _StepPayloadBase(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    validate_step: bool = Field(default=False, alias="validate")
+
+
+class MunicipalitiesStepPayload(_StepPayloadBase, MunicipialitesMapping):
+    pass
+
+
+class QuestionStepPayload(_StepPayloadBase, QuestionsMapping):
+    pass
+
+
+class ResponsesStepPayload(_StepPayloadBase, ResponseMapping):
+    pass
+
+
+class ResponseColumnStatusEnum(str, Enum):
+    linked = "linked"
+    unlinked = "unlinked"
+    ignored = "ignored"
+
+
+class MappingResponseColumnState(BaseModel):
+    index: int
+    name: str
+    status: ResponseColumnStatusEnum
+
+
+class MappingIssue(BaseModel):
+    step: DataImportStepEnum
+    issue_code: str
+    message_key: str
+    values: list[str] = Field(default_factory=list)
+
+
+class DataImportMappingState(BaseModel):
+    mapping: DataImportMapping
+    errors: list[MappingIssue] = Field(default_factory=list)
+    warnings: list[MappingIssue] = Field(default_factory=list)
+    response_columns: list[MappingResponseColumnState] = Field(default_factory=list)
+    questions_without_responses: list[str] = Field(default_factory=list)
+
+
+class DataImportMappingResponse(BaseModel):
+    success: bool
+    detail: str
+    data: DataImportMappingState
+
+
+class ImportOrientationEnum(str, Enum):
+    normal = "normal"
+    transposed = "transposed"
+    unknown = "unknown"
 
 
 class DataImportUploadData(BaseModel):
@@ -50,7 +155,7 @@ class DataImportUploadData(BaseModel):
     filename: str
     display_name: str | None = None
     size: int
-    years: list[int] = Field(default_factory=list)
+    year: int
 
 
 class DataImportUploadResponse(BaseModel):
@@ -93,6 +198,11 @@ class ImportColumnSummary(BaseModel):
     unique_count: int = 0
     sample_values: list[str] = Field(default_factory=list)
     most_common_values: list[ImportMostCommonValue] = Field(default_factory=list)
+    suggested_value_kind: ValueKindEnum | None = None
+    numeric_min: float | None = None
+    numeric_max: float | None = None
+    atypical_values: list[ImportMostCommonValue] = Field(default_factory=list)
+    needs_review: bool = False
 
 
 class DataImportAnalyzeData(BaseModel):
@@ -101,7 +211,7 @@ class DataImportAnalyzeData(BaseModel):
     columns: int
     cells: int
     orientation: ImportOrientationEnum
-    years: list[int] = Field(default_factory=list)
+    year: int
     detected_survey: DetectedSurvey
     sections: list[ImportSectionSummary] = Field(default_factory=list)
     columns_summary: list[ImportColumnSummary] = Field(default_factory=list)
@@ -223,7 +333,7 @@ class DataImportJobSummary(BaseModel):
     detected_survey_year: int | None = None
     files_count: int = 0
     resources_count: int = 0
-    years: list[int] = Field(default_factory=list)
+    year: int
 
 
 class DataImportListResponse(BaseModel):
@@ -312,7 +422,7 @@ class DataImportWorkspaceUploadData(BaseModel):
     size: int
     files_count: int
     resources_count: int
-    years: list[int] = Field(default_factory=list)
+    year: int
 
     resources: list[DataImportResourceSummary] = Field(default_factory=list)
 
@@ -336,33 +446,19 @@ class DataImportResourcesResponse(BaseModel):
     data: DataImportResourcesData
 
 
-class DataImportYearsPatch(BaseModel):
-    years: list[int] = Field(min_length=1)
-
-    @field_validator("years")
-    @classmethod
-    def validate_years(
-        cls,
-        years: list[int],
-    ) -> list[int]:
-        normalized_years = sorted(set(years))
-
-        for year in normalized_years:
-            if not 1000 <= year <= 9999:
-                raise ValueError("Each year must contain exactly four digits")
-
-        return normalized_years
+class DataImportYearPatch(BaseModel):
+    year: int = Field(ge=1000, le=9999)
 
 
-class DataImportYearsResponseData(BaseModel):
+class DataImportYearResponseData(BaseModel):
     import_id: str
-    years: list[int] = Field(default_factory=list)
+    year: int
 
 
-class DataImportYearsResponse(BaseModel):
+class DataImportYearResponse(BaseModel):
     success: bool
     detail: str
-    data: DataImportYearsResponseData
+    data: DataImportYearResponseData
 
 
 class DataImportCommitData(BaseModel):
