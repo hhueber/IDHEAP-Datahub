@@ -24,6 +24,8 @@ import type {
     DataImportDatasetMetadataPatchResponse,
     RoleType,
     DataImportDatasetMetadataGetResponse,
+    DataImportMappingResponse,
+    SaveMappingStepParams,
 } from "@/features/dataImport/dataImportTypes";
 
 export async function getAllProject() {
@@ -373,6 +375,27 @@ export async function commitDataImport(importId: string) {
         {
             method: "POST",
             auth: true,
+        },
+    );
+}
+
+export async function fetchDataImportMapping(importId: string) {
+    return apiFetch<DataImportMappingResponse>(
+        `/data-import/${importId}/mapping`,
+        {
+            method: "GET",
+            auth: true,
+        },
+    );
+}
+
+export async function saveDataImportMappingStep(params: SaveMappingStepParams) {
+    return apiFetch<DataImportMappingResponse>(
+        `/data-import/${params.importId}/mapping/${params.step}`,
+        {
+            method: "PUT",
+            auth: true,
+            body: { ...params.payload, validate: params.validate },
         },
     );
 }
